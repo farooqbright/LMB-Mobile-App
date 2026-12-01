@@ -197,7 +197,7 @@ class _TeacherClassAttendanceMarkViewState extends State<TeacherClassAttendanceM
 
   Widget _buildBody() {
     if (_loading && _data == null) {
-      return const Center(
+      return Center(
         child: CircularProgressIndicator(color: AppColors.navy),
       );
     }
@@ -390,7 +390,7 @@ class _DateField extends StatelessWidget {
                     ),
                   ),
                   if (loading)
-                    const SizedBox(
+                    SizedBox(
                       width: 18,
                       height: 18,
                       child: CircularProgressIndicator(
@@ -448,7 +448,7 @@ class _StudentCard extends StatelessWidget {
                 child: student.photoUrl == null
                     ? Text(
                         student.initials,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.navy,
                           fontWeight: FontWeight.w800,
                         ),

@@ -46,6 +46,10 @@ void main() {
         'name': 'SLS',
         'domain': 'sls.localhost',
         'logo_url': 'http://localhost:8000/storage/logo.png',
+        'email': 'info@sls.edu',
+        'phone': '042-1111111',
+        'address': 'Lahore',
+        'description': 'Science Lyceum',
       },
       'user': {
         'id': 3,
@@ -73,6 +77,10 @@ void main() {
     expect(session.isTeacher, isTrue);
     expect(session.welcomeName, 'Sara Khan');
     expect(session.schoolLogoUrl, 'http://localhost:8000/storage/logo.png');
+    expect(session.school?.email, 'info@sls.edu');
+    expect(session.school?.phone, '042-1111111');
+    expect(session.school?.address, 'Lahore');
+    expect(session.school?.description, 'Science Lyceum');
     expect(session.teacherProfile?.employeeNumber, 'T-01');
     expect(session.teacherProfile?.fatherName, 'Ahmed Khan');
     expect(session.photoUrl, 'http://sls.localhost/tenancy/assets/teachers/sara.png');

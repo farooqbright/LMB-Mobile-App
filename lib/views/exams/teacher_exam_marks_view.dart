@@ -269,7 +269,7 @@ class _TeacherExamMarksViewState extends State<TeacherExamMarksView> {
 
   Widget _buildBody() {
     if (_loading && _data == null) {
-      return const Center(
+      return Center(
         child: CircularProgressIndicator(color: AppColors.navy),
       );
     }
@@ -501,7 +501,7 @@ class _StudentMarksCard extends StatelessWidget {
                 backgroundColor: AppColors.highlightSoft,
                 child: Text(
                   student.initials,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.navy,
                     fontWeight: FontWeight.w800,
                     fontSize: 13,
@@ -535,7 +535,7 @@ class _StudentMarksCard extends StatelessWidget {
               if (average != null)
                 Text(
                   average!,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.navy,
                     fontSize: 13,
                     fontWeight: FontWeight.w800,

@@ -58,18 +58,20 @@ class TeacherTimetableController extends ChangeNotifier {
   }
 
   int selectedDayFor(TeacherSchedule schedule) {
-    return selectedDayBySchedule[schedule.key] ??
-        schedule.defaultDay(weekday: now.weekday);
+    final selected = selectedDayBySchedule[schedule.key];
+    if (selected != null && schedule.hasDay(selected)) return selected;
+    return schedule.defaultDay(weekday: now.weekday);
   }
 
   void _ensureSelectedDays() {
     final branches = data?.branches ?? const <TeacherTimetableBranch>[];
     for (final branch in branches) {
       for (final schedule in branch.schedules) {
-        selectedDayBySchedule.putIfAbsent(
-          schedule.key,
-          () => schedule.defaultDay(weekday: now.weekday),
-        );
+        final current = selectedDayBySchedule[schedule.key];
+        if (current == null || !schedule.hasDay(current)) {
+          selectedDayBySchedule[schedule.key] =
+              schedule.defaultDay(weekday: now.weekday);
+        }
       }
     }
   }

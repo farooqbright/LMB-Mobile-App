@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../core/network/api_exception.dart';
+import '../../core/network/downloaded_file.dart';
 import '../../models/auth_session.dart';
 import '../models/parent_curriculum.dart';
 import '../services/parent_curriculum_service.dart';
@@ -39,4 +40,6 @@ class ParentCurriculumController extends ChangeNotifier {
       notifyListeners();
     }
   }
+
+  Future<DownloadedFile> downloadPdf() => _service.downloadPdf(session);
 }

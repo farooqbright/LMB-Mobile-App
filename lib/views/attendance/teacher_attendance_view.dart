@@ -116,7 +116,7 @@ class _TeacherAttendanceViewState extends State<TeacherAttendanceView> {
         listenable: _controller,
         builder: (context, _) {
           if (_controller.loading && _controller.data == null) {
-            return const Center(
+            return Center(
               child: CircularProgressIndicator(color: AppColors.navy),
             );
           }
@@ -225,7 +225,7 @@ class _MarkAttendanceButton extends StatelessWidget {
       style: FilledButton.styleFrom(
         backgroundColor: AppColors.navy,
         foregroundColor: Colors.white,
-        disabledBackgroundColor: alreadyMarked ? const Color(0xFF0F766E) : AppColors.navy.withValues(alpha: 0.45),
+        disabledBackgroundColor: alreadyMarked ? Color(0xFF0F766E) : AppColors.navy.withValues(alpha: 0.45),
         disabledForegroundColor: Colors.white,
         minimumSize: const Size.fromHeight(48),
       ),
@@ -699,7 +699,7 @@ class _LoadMore extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (loading) {
-      return const Padding(
+      return Padding(
         padding: EdgeInsets.symmetric(vertical: 8),
         child: Center(
           child: SizedBox(

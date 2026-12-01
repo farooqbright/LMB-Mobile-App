@@ -148,7 +148,7 @@ class _TeacherDailyDiarySubjectsViewState extends State<TeacherDailyDiarySubject
 
   Widget _buildBody(String heading) {
     if (_loading && _data == null) {
-      return const Center(
+      return Center(
         child: CircularProgressIndicator(color: AppColors.navy),
       );
     }
@@ -290,7 +290,7 @@ class _SubjectCard extends StatelessWidget {
                   color: AppColors.highlightSoft,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(Icons.menu_book_rounded, color: AppColors.navy),
+                child: Icon(Icons.menu_book_rounded, color: AppColors.navy),
               ),
               const SizedBox(width: 12),
               Expanded(

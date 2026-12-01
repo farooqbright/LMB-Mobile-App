@@ -86,7 +86,11 @@ void main() {
     );
     expect(
       NotificationRouter.targetRoute({'kind': 'attendance'}),
-      isNull,
+      AppRoutes.parentAttendance,
+    );
+    expect(
+      NotificationRouter.isAttendance({'kind': 'attendance'}),
+      isTrue,
     );
   });
 

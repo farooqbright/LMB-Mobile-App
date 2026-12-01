@@ -70,7 +70,7 @@ class _TeacherTestsHwViewState extends State<TeacherTestsHwView> {
         listenable: _controller,
         builder: (context, _) {
           if (_controller.loading && _controller.data == null) {
-            return const Center(
+            return Center(
               child: CircularProgressIndicator(color: AppColors.navy),
             );
           }
@@ -193,7 +193,7 @@ class _ClassCard extends StatelessWidget {
                   color: AppColors.highlightSoft,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(Icons.school_rounded, color: AppColors.navy),
+                child: Icon(Icons.school_rounded, color: AppColors.navy),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -277,7 +277,7 @@ class _SectionCard extends StatelessWidget {
                   color: AppColors.highlightSoft,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(Icons.groups_rounded, color: AppColors.navy),
+                child: Icon(Icons.groups_rounded, color: AppColors.navy),
               ),
               const SizedBox(width: 12),
               Expanded(

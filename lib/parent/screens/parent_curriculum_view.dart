@@ -7,6 +7,8 @@ import '../../views/widgets/pull_to_refresh.dart';
 import '../controllers/parent_curriculum_controller.dart';
 import '../models/parent_curriculum.dart';
 import '../services/parent_curriculum_service.dart';
+import '../services/parent_pdf_opener.dart';
+import '../widgets/parent_download_button.dart';
 import 'parent_curriculum_detail_view.dart';
 
 class ParentCurriculumView extends StatefulWidget {
@@ -14,10 +16,12 @@ class ParentCurriculumView extends StatefulWidget {
     super.key,
     required this.session,
     this.service,
+    this.pdfOpener,
   });
 
   final AuthSession session;
   final ParentCurriculumService? service;
+  final ParentPdfOpener? pdfOpener;
 
   @override
   State<ParentCurriculumView> createState() => _ParentCurriculumViewState();
@@ -28,6 +32,9 @@ class _ParentCurriculumViewState extends State<ParentCurriculumView> {
     session: widget.session,
     service: widget.service,
   );
+  late final ParentPdfOpener _opener =
+      widget.pdfOpener ?? const FileParentPdfOpener();
+  bool _downloading = false;
 
   @override
   void initState() {
@@ -41,6 +48,18 @@ class _ParentCurriculumViewState extends State<ParentCurriculumView> {
     super.dispose();
   }
 
+  Future<void> _downloadPdf() async {
+    await runParentPdfDownload(
+      context: context,
+      download: _controller.downloadPdf,
+      opener: _opener,
+      setBusy: (busy) {
+        if (!mounted) return;
+        setState(() => _downloading = busy);
+      },
+    );
+  }
+
   void _openSubject(ParentCurriculumSubject subject) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -48,6 +67,7 @@ class _ParentCurriculumViewState extends State<ParentCurriculumView> {
           session: widget.session,
           subject: subject,
           service: widget.service,
+          pdfOpener: widget.pdfOpener,
         ),
       ),
     );
@@ -59,12 +79,29 @@ class _ParentCurriculumViewState extends State<ParentCurriculumView> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         title: const Text(AppStrings.myWeeks),
+        actions: [
+          ListenableBuilder(
+            listenable: _controller,
+            builder: (context, _) {
+              final data = _controller.data;
+              final canDownload =
+                  data?.canDownloadPdf == true || data?.hasEnrollment == true;
+              if (!canDownload) return const SizedBox.shrink();
+              return ParentDownloadButton(
+                key: const ValueKey('download-curriculum-pdf'),
+                compact: true,
+                busy: _downloading,
+                onPressed: _downloadPdf,
+              );
+            },
+          ),
+        ],
       ),
       body: ListenableBuilder(
         listenable: _controller,
         builder: (context, _) {
           if (_controller.loading && _controller.data == null) {
-            return const Center(
+            return Center(
               child: CircularProgressIndicator(color: AppColors.navy),
             );
           }
@@ -118,6 +155,17 @@ class _ParentCurriculumViewState extends State<ParentCurriculumView> {
                   branchName: branchName,
                   sessionName: data.sessionName ?? '',
                 ),
+                if (data.canDownloadPdf || data.hasEnrollment) ...[
+                  const SizedBox(height: 12),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: ParentDownloadButton(
+                      key: const ValueKey('download-curriculum-pdf-button'),
+                      busy: _downloading,
+                      onPressed: _downloadPdf,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 12),
                 const Text(
                   AppStrings.parentCurriculumHint,

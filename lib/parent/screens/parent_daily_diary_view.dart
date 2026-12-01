@@ -8,6 +8,8 @@ import '../controllers/parent_daily_diary_controller.dart';
 import '../models/parent_daily_diary.dart';
 import '../../views/widgets/pull_to_refresh.dart';
 import '../services/parent_daily_diary_service.dart';
+import '../services/parent_pdf_opener.dart';
+import '../widgets/parent_download_button.dart';
 
 class ParentDailyDiaryView extends StatefulWidget {
   const ParentDailyDiaryView({
@@ -15,11 +17,13 @@ class ParentDailyDiaryView extends StatefulWidget {
     required this.session,
     this.service,
     this.clock,
+    this.pdfOpener,
   });
 
   final AuthSession session;
   final ParentDailyDiaryService? service;
   final DateTime Function()? clock;
+  final ParentPdfOpener? pdfOpener;
 
   @override
   State<ParentDailyDiaryView> createState() => _ParentDailyDiaryViewState();
@@ -31,6 +35,9 @@ class _ParentDailyDiaryViewState extends State<ParentDailyDiaryView> {
     service: widget.service,
     clock: widget.clock,
   );
+  late final ParentPdfOpener _opener =
+      widget.pdfOpener ?? const FileParentPdfOpener();
+  bool _downloading = false;
 
   @override
   void initState() {
@@ -42,6 +49,18 @@ class _ParentDailyDiaryViewState extends State<ParentDailyDiaryView> {
   void dispose() {
     _controller.dispose();
     super.dispose();
+  }
+
+  Future<void> _downloadPdf() async {
+    await runParentPdfDownload(
+      context: context,
+      download: _controller.downloadPdf,
+      opener: _opener,
+      setBusy: (busy) {
+        if (!mounted) return;
+        setState(() => _downloading = busy);
+      },
+    );
   }
 
   Future<void> _pickDate() async {
@@ -68,12 +87,20 @@ class _ParentDailyDiaryViewState extends State<ParentDailyDiaryView> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         title: const Text(AppStrings.dailyDiary),
+        actions: [
+          ParentDownloadButton(
+            key: const ValueKey('download-diary-pdf'),
+            compact: true,
+            busy: _downloading,
+            onPressed: _downloadPdf,
+          ),
+        ],
       ),
       body: ListenableBuilder(
         listenable: _controller,
         builder: (context, _) {
           if (_controller.loading && _controller.data == null) {
-            return const Center(
+            return Center(
               child: CircularProgressIndicator(color: AppColors.navy),
             );
           }
@@ -125,6 +152,15 @@ class _ParentDailyDiaryViewState extends State<ParentDailyDiaryView> {
                       : studentName,
                   classLabel: classLabel,
                   branchName: branchName,
+                ),
+                const SizedBox(height: 12),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: ParentDownloadButton(
+                    key: const ValueKey('download-diary-pdf-button'),
+                    busy: _downloading,
+                    onPressed: _downloadPdf,
+                  ),
                 ),
                 const SizedBox(height: 12),
                 _FilterCard(

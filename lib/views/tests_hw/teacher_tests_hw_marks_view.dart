@@ -178,7 +178,7 @@ class _TeacherTestsHwMarksViewState extends State<TeacherTestsHwMarksView> {
 
   Widget _buildBody(TeacherAssessment assessment) {
     if (_loading && _data == null) {
-      return const Center(
+      return Center(
         child: CircularProgressIndicator(color: AppColors.navy),
       );
     }
@@ -324,7 +324,7 @@ class _StudentCard extends StatelessWidget {
             backgroundColor: AppColors.highlightSoft,
             child: Text(
               student.initials,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.navy,
                 fontWeight: FontWeight.w800,
                 fontSize: 13,

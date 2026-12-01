@@ -13,7 +13,7 @@ class ApiConfig {
 
   static const String _definedBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
-     defaultValue: 'https://myskoolix.com/api',
+      defaultValue: 'https://myskoolix.com/api',
     //defaultValue: 'http://localhost:8000/api',
   );
 
@@ -33,11 +33,12 @@ class ApiConfig {
   /// Appended when the user picks Subdomain (e.g. `sls` → `sls.localhost`).
   static const String rootDomain = String.fromEnvironment(
     'SCHOOL_ROOT_DOMAIN',
-     defaultValue: 'myskoolix.com',
-   // defaultValue: 'localhost',
+       defaultValue: 'myskoolix.com',
+    // defaultValue: 'localhost',
   );
 
   static const Duration timeout = Duration(seconds: 20);
+  static const Duration downloadTimeout = Duration(seconds: 90);
 
   static Uri uri(String endpoint) {
     final root = baseUrl.endsWith('/')
@@ -55,7 +56,7 @@ class ApiConfig {
     var value = host.trim().toLowerCase();
     value = value.replaceFirst(RegExp(r'^https?://'), '');
     value = value.split('/').first;
-    if (hostType == SchoolHostType.subdomain) {
+    if (hostType == SchoolHostType.subdomain && !value.contains('.')) {
       final root = rootDomain
           .trim()
           .toLowerCase()

@@ -7,11 +7,13 @@ class DashboardAction {
     required this.icon,
     required this.label,
     this.route,
+    this.destructive = false,
   });
 
   final IconData icon;
   final String label;
   final String? route;
+  final bool destructive;
 }
 
 class QuickAccessCard extends StatelessWidget {
@@ -32,8 +34,8 @@ class QuickAccessCard extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(10),
         child: Ink(
-          decoration: const BoxDecoration(
-            borderRadius: BorderRadius.all(Radius.circular(10)),
+          decoration: BoxDecoration(
+            borderRadius: const BorderRadius.all(Radius.circular(10)),
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,

@@ -37,7 +37,7 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
     if (!mounted || !updated) return;
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
+      SnackBar(
         backgroundColor: AppColors.navy,
         content: Text(AppStrings.passwordUpdated),
       ),

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,11 +7,13 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:lmssystem/core/constants/app_strings.dart';
 import 'package:lmssystem/core/network/api_client.dart';
+import 'package:lmssystem/core/network/downloaded_file.dart';
 import 'package:lmssystem/models/auth_session.dart';
 import 'package:lmssystem/parent/models/parent_curriculum.dart';
 import 'package:lmssystem/parent/screens/parent_curriculum_detail_view.dart';
 import 'package:lmssystem/parent/screens/parent_curriculum_view.dart';
 import 'package:lmssystem/parent/services/parent_curriculum_service.dart';
+import 'package:lmssystem/parent/services/parent_pdf_opener.dart';
 import 'package:lmssystem/models/teacher_curriculum.dart';
 
 AuthSession _parentSession() {
@@ -144,15 +147,32 @@ Map<String, dynamic> _weeksPayload({String tab = 'open'}) {
   };
 }
 
+class _RecordingPdfOpener implements ParentPdfOpener {
+  DownloadedFile? last;
+
+  @override
+  Future<void> open(DownloadedFile file) async {
+    last = file;
+  }
+}
+
 class _FakeCurriculumService extends ParentCurriculumService {
   _FakeCurriculumService({
     ParentCurriculumSubjects? subjects,
     this.subjectsError,
-  }) : subjects = subjects ?? ParentCurriculumSubjects.fromJson(_subjectsPayload());
+    DownloadedFile? pdf,
+  })  : subjects = subjects ?? ParentCurriculumSubjects.fromJson(_subjectsPayload()),
+        pdf = pdf ??
+            DownloadedFile(
+              bytes: Uint8List.fromList('%PDF-1.4'.codeUnits),
+              filename: 'curriculum.pdf',
+            );
 
   ParentCurriculumSubjects subjects;
   final Object? subjectsError;
+  final DownloadedFile pdf;
   String lastTab = 'open';
+  var pdfDownloads = 0;
 
   @override
   Future<ParentCurriculumSubjects> fetchSubjects(AuthSession session) async {
@@ -169,6 +189,12 @@ class _FakeCurriculumService extends ParentCurriculumService {
     lastTab = tab;
     return TeacherCurriculumWeeks.fromJson(_weeksPayload(tab: tab));
   }
+
+  @override
+  Future<DownloadedFile> downloadPdf(AuthSession session) async {
+    pdfDownloads += 1;
+    return pdf;
+  }
 }
 
 void main() {
@@ -183,6 +209,7 @@ void main() {
     expect(data.subjects.first.hasPlan, isTrue);
     expect(data.subjects.first.progressLine, '1 completed · 1 pending · 50%');
     expect(data.subjects.last.hasPlan, isFalse);
+    expect(data.canDownloadPdf, isTrue);
   });
 
   test('parses parent curriculum slots with chapter and topic', () {
@@ -239,6 +266,31 @@ void main() {
     expect(data.terms.single.weeks.single.title, 'Slot 1');
   });
 
+  test('downloads the class curriculum PDF for the selected student', () async {
+    http.Request? captured;
+    final client = MockClient((request) async {
+      captured = request;
+      return http.Response.bytes(
+        Uint8List.fromList('%PDF-1.4 curriculum'.codeUnits),
+        200,
+        headers: {
+          'content-type': 'application/pdf',
+          'content-disposition': 'attachment; filename="ahmed-ali-curriculum.pdf"',
+        },
+      );
+    });
+
+    final file = await ParentCurriculumService(
+      client: ApiClient(httpClient: client),
+    ).downloadPdf(_parentSession());
+
+    expect(captured!.method, 'GET');
+    expect(captured!.url.path, '/api/mobile/parents/students/curriculum/pdf');
+    expect(captured!.url.queryParameters['student_id'], '11');
+    expect(file.filename, 'ahmed-ali-curriculum.pdf');
+    expect(file.bytes.take(4).toList(), '%PDF'.codeUnits);
+  });
+
   testWidgets('shows parent curriculum subjects', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -256,6 +308,30 @@ void main() {
     expect(find.text(AppStrings.viewCurriculum), findsOneWidget);
     expect(find.text(AppStrings.noCurriculumYet), findsOneWidget);
     expect(find.text('1 completed · 1 pending · 50%'), findsOneWidget);
+    expect(find.text(AppStrings.downloadPdf), findsWidgets);
+    expect(find.byKey(const ValueKey('download-curriculum-pdf')), findsOneWidget);
+  });
+
+  testWidgets('downloads curriculum PDF from the subjects screen', (tester) async {
+    final fake = _FakeCurriculumService();
+    final opener = _RecordingPdfOpener();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ParentCurriculumView(
+          session: _parentSession(),
+          service: fake,
+          pdfOpener: opener,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('download-curriculum-pdf-button')));
+    await tester.pumpAndSettle();
+
+    expect(fake.pdfDownloads, 1);
+    expect(opener.last?.filename, 'curriculum.pdf');
   });
 
   testWidgets('opens Math slots with chapter and topic', (tester) async {

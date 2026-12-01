@@ -1,13 +1,17 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lmssystem/core/constants/app_strings.dart';
 import 'package:lmssystem/core/network/api_exception.dart';
+import 'package:lmssystem/core/network/downloaded_file.dart';
 import 'package:lmssystem/models/auth_session.dart';
 import 'package:lmssystem/models/teacher_attendance.dart';
 import 'package:lmssystem/parent/controllers/parent_daily_diary_controller.dart';
 import 'package:lmssystem/parent/models/parent_daily_diary.dart';
 import 'package:lmssystem/parent/screens/parent_daily_diary_view.dart';
 import 'package:lmssystem/parent/services/parent_daily_diary_service.dart';
+import 'package:lmssystem/parent/services/parent_pdf_opener.dart';
 
 AuthSession _parentSession() {
   return AuthSession.fromJson({
@@ -40,13 +44,24 @@ AuthSession _parentSession() {
   });
 }
 
+class _RecordingPdfOpener implements ParentPdfOpener {
+  DownloadedFile? last;
+
+  @override
+  Future<void> open(DownloadedFile file) async {
+    last = file;
+  }
+}
+
 class _FakeDiaryService extends ParentDailyDiaryService {
   _FakeDiaryService(this.data, {this.error});
 
   final ParentDailyDiaryData data;
   final Object? error;
   ParentDailyDiaryQuery? lastQuery;
+  ParentDailyDiaryQuery? lastPdfQuery;
   var fetches = 0;
+  var pdfDownloads = 0;
 
   @override
   Future<ParentDailyDiaryData> fetch(
@@ -57,6 +72,19 @@ class _FakeDiaryService extends ParentDailyDiaryService {
     lastQuery = query;
     if (error != null) throw error!;
     return data;
+  }
+
+  @override
+  Future<DownloadedFile> downloadPdf(
+    AuthSession session, {
+    ParentDailyDiaryQuery query = const ParentDailyDiaryQuery(),
+  }) async {
+    pdfDownloads += 1;
+    lastPdfQuery = query;
+    return DownloadedFile(
+      bytes: Uint8List.fromList('%PDF-1.4'.codeUnits),
+      filename: 'daily-diary.pdf',
+    );
   }
 }
 
@@ -175,6 +203,32 @@ void main() {
     expect(find.text('Exercise 4.2'), findsOneWidget);
     expect(find.text('English'), findsOneWidget);
     expect(find.text('Comprehension'), findsOneWidget);
+    expect(find.byKey(const ValueKey('download-diary-pdf')), findsOneWidget);
+    expect(find.text(AppStrings.downloadPdf), findsOneWidget);
+  });
+
+  testWidgets('downloads daily diary PDF for the selected period', (tester) async {
+    final fake = _FakeDiaryService(_sampleData());
+    final opener = _RecordingPdfOpener();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ParentDailyDiaryView(
+          session: _parentSession(),
+          service: fake,
+          clock: () => DateTime(2026, 9, 18),
+          pdfOpener: opener,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('download-diary-pdf-button')));
+    await tester.pumpAndSettle();
+
+    expect(fake.pdfDownloads, 1);
+    expect(fake.lastPdfQuery?.period, 'today');
+    expect(opener.last?.filename, 'daily-diary.pdf');
   });
 
   testWidgets('last week filter reloads diary entries', (tester) async {

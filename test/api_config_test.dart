@@ -6,7 +6,17 @@ void main() {
   test('subdomain uses the root domain default from ApiConfig', () {
     expect(
       ApiConfig.schoolDomain(hostType: SchoolHostType.subdomain, host: 'sls'),
-      'sls.localhost',
+      'sls.myskoolix.com',
+    );
+  });
+
+  test('subdomain field keeps a custom school domain', () {
+    expect(
+      ApiConfig.schoolDomain(
+        hostType: SchoolHostType.subdomain,
+        host: 'sciencelyceum.edu.pk',
+      ),
+      'sciencelyceum.edu.pk',
     );
   });
 

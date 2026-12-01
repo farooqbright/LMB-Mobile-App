@@ -8,6 +8,12 @@ class AppStrings {
   static const String signIn = 'Sign In';
   static const String usernameLabel = 'Username';
   static const String usernameHint = 'Email or CNIC';
+  static const String parentsLogin = 'Parents login';
+  static const String teachersLogin = 'Teachers login';
+  static const String cnicLabel = 'CNIC';
+  static const String cnicHint = '00000-0000000-0';
+  static const String emailLabel = 'Email';
+  static const String emailHint = 'Enter email';
   static const String passwordLabel = 'Password';
   static const String passwordHint = 'Enter password';
   static const String changePassword = 'Change Password';
@@ -22,15 +28,25 @@ class AppStrings {
   static const String confirmPasswordRequired = 'Confirm your new password';
   static const String passwordsDoNotMatch = 'New password confirmation does not match';
   static const String passwordMustDiffer = 'New password must be different from the current password';
+  static const String deleteAccount = 'Delete Account';
+  static const String deleteAccountTitle = 'Delete your account?';
+  static const String deleteAccountMessage =
+      'Your login will be removed from this school. Student records stay, and the school can restore your account later.';
+  static const String deleteAccountConfirm = 'Delete Account';
+  static const String accountDeleted = 'Account deleted.';
   static const String welcomeBack = 'Welcome back';
   static const String signInSubtitle = 'Sign in to continue to your school';
   static const String schoolHostLabel = 'School address';
   static const String subdomainOption = 'Subdomain';
   static const String domainOption = 'Domain';
-  static const String subdomainFieldLabel = 'SubDomain';
+  static const String subdomainFieldLabel = 'Domain / SubDomain';
   static const String domainFieldLabel = 'Domain';
   static const String signOut = 'Sign out';
+  static const String signOutTitle = 'Sign out?';
+  static const String signOutMessage = 'Are you sure you want to sign out?';
+  static const String confirm = 'Confirm';
   static const String profile = 'Profile';
+  static const String schoolInformation = 'School information';
   static const String home = 'Home';
   static const String menu = 'Menu';
   static const String quickAccess = 'Quick access';
@@ -227,6 +243,57 @@ class AppStrings {
   static const String noPeriodsForDay = 'No periods for this day.';
   static const String results = 'Results';
   static const String datesheet = 'Datesheet';
+  static const String phaseTests = 'Phase tests';
+  static const String datesheetColDate = 'Date';
+  static const String datesheetColSubject = 'Subject';
+  static const String datesheetColTimeRoom = 'Time / Room';
+  static const String noUpcomingPhaseDatesheets =
+      'No upcoming phase test datesheets for this class.';
+  static const String noUpcomingExamDatesheets =
+      'No upcoming exam datesheets for this class.';
+  static const String downloadPdf = 'Download PDF';
+  static const String downloadingPdf = 'Downloading PDF…';
+  static const String downloadFailed = 'Unable to download the PDF. Please try again.';
+  static const String pdfSavedToDocuments = 'Saved to Documents/Skoolix';
+  static const String noDatesheets =
+      'No published datesheets were found for this class.';
+  static const String noDatesheetEnrollment =
+      'This student has no active class enrollment, so datesheets cannot be loaded.';
+  static const String noDatesheetSubjects =
+      'No subjects have been scheduled on this datesheet yet.';
+  static const String noResultCards =
+      'No published result cards were found for this class.';
+  static const String noPhaseResults =
+      'No phase test result cards were found for this class.';
+  static const String noExamResults =
+      'No exam result cards were found for this class.';
+  static const String noResultEnrollment =
+      'This student has no active class enrollment, so result cards cannot be loaded.';
+  static const String resultCardTitle = 'Result Card';
+  static const String tapToViewResult = 'Tap to view';
+  static const String resultColSubject = 'Subject';
+  static const String resultColTotal = 'Total';
+  static const String resultColObtained = 'Obtained';
+  static const String resultColPercent = '%';
+  static const String resultColGrade = 'Grade';
+  static const String resultColRemarks = 'Remarks';
+  static const String resultOverallAverage = 'Overall Average';
+  static const String resultTotal = 'Total';
+  static const String noResultSubjects =
+      'No subjects were found on this result card.';
+  static const String resultStudent = 'Student';
+  static const String resultRoll = 'Roll';
+  static const String resultClass = 'Class';
+  static const String resultFather = 'Father';
+  static const String resultObtained = 'Obtained';
+  static const String resultPercentage = 'Percentage';
+  static const String resultGrade = 'Grade';
+  static const String resultResult = 'Result';
+  static const String resultPosition = 'Position';
+  static const String resultSubjects = 'Subjects';
+  static const String classTeacherSign = 'Class Teacher';
+  static const String examControllerSign = 'Exam Controller';
+  static const String principalSign = 'Principal';
   static const String comingSoon = 'Coming soon';
   static const String comingSoonHint =
       'This section will be available in the next update.';

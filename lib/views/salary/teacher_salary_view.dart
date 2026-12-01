@@ -93,7 +93,7 @@ class _TeacherSalaryViewState extends State<TeacherSalaryView> {
         listenable: _controller,
         builder: (context, _) {
           if (_controller.loading && _controller.data == null) {
-            return const Center(
+            return Center(
               child: CircularProgressIndicator(color: AppColors.navy),
             );
           }
@@ -146,7 +146,7 @@ class _TeacherSalaryViewState extends State<TeacherSalaryView> {
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.payments_outlined, color: AppColors.navy),
+                        Icon(Icons.payments_outlined, color: AppColors.navy),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(
@@ -163,7 +163,7 @@ class _TeacherSalaryViewState extends State<TeacherSalaryView> {
                               const SizedBox(height: 4),
                               Text(
                                 'PKR ${_money(salary)}',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 18,
                                   fontWeight: FontWeight.w800,
                                   color: AppColors.navy,
@@ -218,7 +218,7 @@ class _TeacherSalaryViewState extends State<TeacherSalaryView> {
                                           item.periodLabel?.trim().isNotEmpty == true
                                               ? item.periodLabel!
                                               : 'Salary slip',
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             fontWeight: FontWeight.w700,
                                             color: AppColors.navy,
                                           ),
@@ -250,7 +250,7 @@ class _TeacherSalaryViewState extends State<TeacherSalaryView> {
                                     children: [
                                       Text(
                                         'PKR ${_money(item.netPay)}',
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontWeight: FontWeight.w800,
                                           color: AppColors.navy,
                                         ),
@@ -271,7 +271,7 @@ class _TeacherSalaryViewState extends State<TeacherSalaryView> {
                     ),
                   ),
                 if (_controller.loadingMore)
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.symmetric(vertical: 16),
                     child: Center(
                       child: CircularProgressIndicator(color: AppColors.navy),
@@ -318,7 +318,7 @@ class _SalarySlipSheet extends StatelessWidget {
               const SizedBox(height: 14),
               Text(
                 slip.periodLabel ?? AppStrings.salarySlips,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
                   color: AppColors.navy,
@@ -355,7 +355,7 @@ class _SalarySlipSheet extends StatelessWidget {
               if ((slip.paidAtLabel ?? '').trim().isNotEmpty)
                 _InfoRow(label: 'Paid on', value: slip.paidAtLabel!),
               const SizedBox(height: 14),
-              const Text(
+              Text(
                 'Earnings',
                 style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.navy),
               ),
@@ -370,7 +370,7 @@ class _SalarySlipSheet extends StatelessWidget {
               ),
               if (earnings.isEmpty) const _InfoRow(label: '—', value: '0.00'),
               const SizedBox(height: 14),
-              const Text(
+              Text(
                 'Deductions',
                 style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.navy),
               ),

@@ -190,6 +190,7 @@ class PushNotificationService {
         kind == 'fee_receipt';
     final isAnnouncement = kind == NotificationRouter.kindAnnouncement;
     final isSalary = kind == NotificationRouter.kindSalaryPaid;
+    final isAttendance = kind == NotificationRouter.kindAttendance;
     final payload = NotificationRouter.encodePayload({
       ...message.data,
       'kind': kind.isEmpty
@@ -206,7 +207,9 @@ class PushNotificationService {
                   ? 'Announcement'
                   : isSalary
                       ? 'Salary paid'
-                      : 'Special Remarks'),
+                      : isAttendance
+                          ? 'Attendance'
+                          : 'Special Remarks'),
       body ?? '',
       const NotificationDetails(
         android: AndroidNotificationDetails(

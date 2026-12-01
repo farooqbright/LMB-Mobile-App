@@ -47,7 +47,7 @@ class TeacherBranchSelectView extends StatelessWidget {
               12,
               24,
             ),
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,

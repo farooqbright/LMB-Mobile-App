@@ -1,5 +1,7 @@
 enum SchoolHostType { subdomain, domain }
 
+enum LoginAccountType { parent, teacher }
+
 class LoginCredentials {
   const LoginCredentials({
     required this.hostType,

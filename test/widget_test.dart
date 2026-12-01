@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lmssystem/app/app.dart';
+import 'package:lmssystem/core/theme/brand_theme.dart';
 import 'package:lmssystem/models/auth_session.dart';
 import 'package:lmssystem/services/session_store.dart';
 import 'package:lmssystem/views/auth/login_view.dart';
@@ -39,6 +40,7 @@ AuthSession _teacherSession() {
 void main() {
   setUp(() {
     SessionStore.instance.current = null;
+    BrandTheme.instance.reset();
     SharedPreferences.setMockInitialValues({});
   });
   testWidgets('splash loads then skip opens login', (WidgetTester tester) async {
@@ -58,11 +60,11 @@ void main() {
     expect(find.byType(LoginView), findsOneWidget);
     expect(find.text('My Skoolix'), findsWidgets);
     expect(find.text('Sign In'), findsOneWidget);
-    expect(find.text('Username'), findsOneWidget);
+    expect(find.text('CNIC'), findsOneWidget);
     expect(find.text('Parent Login'), findsNothing);
-    expect(find.text('SubDomain'), findsOneWidget);
-    expect(find.text('Subdomain'), findsOneWidget);
-    expect(find.text('Domain'), findsOneWidget);
+    expect(find.text('Domain / SubDomain'), findsOneWidget);
+    expect(find.text('Subdomain'), findsNothing);
+    expect(find.text('Domain'), findsNothing);
   });
 
   testWidgets('saved teacher session opens dashboard after restart', (tester) async {
@@ -162,22 +164,18 @@ void main() {
     await tester.tap(find.text('Sign In'));
     await tester.pump();
 
-    expect(find.text('SubDomain is required'), findsOneWidget);
-    expect(find.text('Username is required'), findsOneWidget);
+    expect(find.text('Domain / SubDomain is required'), findsOneWidget);
+    expect(find.text('CNIC is required'), findsOneWidget);
     expect(find.text('Password is required'), findsOneWidget);
     expect(find.text('Parent Login'), findsNothing);
   });
 
-  testWidgets('subdomain radio shows SubDomain field', (WidgetTester tester) async {
+  testWidgets('login uses subdomain field by default', (WidgetTester tester) async {
     await tester.pumpWidget(const MaterialApp(home: LoginView()));
 
-    expect(find.text('SubDomain'), findsOneWidget);
-
-    await tester.tap(find.text('Domain'));
-    await tester.pump();
-
-    expect(find.text('SubDomain'), findsNothing);
-    expect(find.text('Domain'), findsNWidgets(2));
-    expect(find.text('Enter domain, e.g. sls.198.211.105.64.nip.io'), findsOneWidget);
+    expect(find.text('Domain / SubDomain'), findsOneWidget);
+    expect(find.text('Subdomain'), findsNothing);
+    expect(find.text('Domain'), findsNothing);
+    expect(find.text('Enter school code or domain, e.g. sls'), findsOneWidget);
   });
 }

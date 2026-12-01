@@ -54,7 +54,7 @@ class _TeacherTimetableViewState extends State<TeacherTimetableView> {
         listenable: _controller,
         builder: (context, _) {
           if (_controller.loading && _controller.data == null) {
-            return const Center(
+            return Center(
               child: CircularProgressIndicator(color: AppColors.navy),
             );
           }
@@ -175,7 +175,7 @@ class _BranchHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        const Icon(Icons.apartment_rounded, size: 18, color: AppColors.navy),
+        Icon(Icons.apartment_rounded, size: 18, color: AppColors.navy),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
@@ -219,6 +219,7 @@ class _ScheduleCard extends StatelessWidget {
     ].join(' · ');
 
     return Container(
+      key: ValueKey('timetable-card-${schedule.key}'),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
@@ -254,17 +255,17 @@ class _ScheduleCard extends StatelessWidget {
               ],
             ),
           ),
-          if (schedule.workingDays.isNotEmpty) ...[
+          if (schedule.activeDays.isNotEmpty) ...[
             const SizedBox(height: 12),
             SizedBox(
               height: 40,
               child: ListView.separated(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 scrollDirection: Axis.horizontal,
-                itemCount: schedule.workingDays.length,
+                itemCount: schedule.activeDays.length,
                 separatorBuilder: (_, __) => const SizedBox(width: 8),
                 itemBuilder: (context, index) {
-                  final day = schedule.workingDays[index];
+                  final day = schedule.activeDays[index];
                   final selected = day.day == selectedDay;
                   return ChoiceChip(
                     label: Text(day.shortTitle),
@@ -439,7 +440,7 @@ class _LessonLine extends StatelessWidget {
       children: [
         Text(
           lesson.title,
-          style: const TextStyle(
+          style: TextStyle(
             color: AppColors.navy,
             fontWeight: FontWeight.w800,
             fontSize: 14,

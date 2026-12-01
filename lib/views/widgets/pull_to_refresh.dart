@@ -3,15 +3,15 @@ import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
 
 class PullToRefresh extends StatefulWidget {
-  const PullToRefresh({
+  PullToRefresh({
     super.key,
     required this.onRefresh,
     required this.child,
-    this.color = AppColors.navy,
+    Color? color,
     this.displacement = 40,
     this.edgeOffset = 0,
     this.notificationPredicate = defaultScrollNotificationPredicate,
-  });
+  }) : color = color ?? AppColors.navy;
 
   final Future<void> Function() onRefresh;
   final Widget child;
@@ -59,7 +59,7 @@ class _RefreshLoadingOverlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Positioned.fill(
+    return Positioned.fill(
       child: AbsorbPointer(
         child: ColoredBox(
           color: Color(0x1A0F1D4A),

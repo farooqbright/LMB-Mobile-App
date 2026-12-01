@@ -138,7 +138,7 @@ class _TeacherMyWeeksDetailViewState extends State<TeacherMyWeeksDetailView> {
 
   Widget _buildBody() {
     if (_loading && _data == null) {
-      return const Center(
+      return Center(
         child: CircularProgressIndicator(color: AppColors.navy),
       );
     }
@@ -610,7 +610,7 @@ class _WeekCardState extends State<_WeekCard> {
                 ),
                 child: Text(
                   week.weekIndexLabel,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.navy,
                     fontWeight: FontWeight.w800,
                     fontSize: 12,

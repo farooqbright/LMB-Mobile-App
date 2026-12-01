@@ -40,6 +40,59 @@ AuthSession _teacherSession() {
   });
 }
 
+Map<String, dynamic> _scheduleJson({
+  required int id,
+  required String name,
+  required List<int> workingDays,
+  required List<int> lessonDays,
+}) {
+  return {
+    'timetable_id': id,
+    'name': name,
+    'branch_id': 1,
+    'branch_name': 'Avicenna Campus',
+    'session': {'id': 1, 'name': '2026'},
+    'slot_count': lessonDays.length,
+    'working_days': [
+      for (final day in workingDays)
+        {'day': day, 'label': TimetableWorkingDay.labelFor(day)},
+    ],
+    'periods': [
+      {
+        'id': 7,
+        'name': 'Period 1',
+        'start_time': '08:15',
+        'end_time': '09:00',
+        'sort_order': 1,
+      },
+    ],
+    'grid': [
+      {
+        'period_id': 7,
+        'period_name': 'Period 1',
+        'start_time': '08:15',
+        'end_time': '09:00',
+        'days': [
+          for (final day in workingDays)
+            {
+              'day': day,
+              'label': TimetableWorkingDay.labelFor(day),
+              'lessons': lessonDays.contains(day)
+                  ? [
+                      {
+                        'class_name': 'GRADE PRE-9th',
+                        'section_name': 'ARTS',
+                        'subject_name': 'Maths',
+                      },
+                    ]
+                  : <Map<String, dynamic>>[],
+            },
+        ],
+      },
+    ],
+  };
+}
+
 Map<String, dynamic> _samplePayload() {
   return {
     'teacher': {
@@ -153,6 +206,8 @@ void main() {
     expect(schedule.sessionLabel, 'Session 2026');
     expect(schedule.slotCount, 80);
     expect(schedule.defaultDay(weekday: 1), 1);
+    expect(schedule.activeDays.map((day) => day.day), [1]);
+    expect(schedule.defaultDay(weekday: DateTime.tuesday), 1);
 
     final monday = schedule.cellsForDay(1).single;
     expect(monday.title, 'Period 1');
@@ -365,12 +420,90 @@ void main() {
     expect(find.text('GRADE PRE-9th · ARTS'), findsOneWidget);
     expect(find.text('GRADE PRE-9th · BIOLOGY SCIENCE'), findsOneWidget);
     expect(find.text(AppStrings.periodNow), findsOneWidget);
+    expect(find.text('Mon'), findsOneWidget);
+    expect(find.text('Tue'), findsNothing);
+  });
 
-    await tester.tap(find.text('Tue'));
+  test('limits day chips to days that actually have lessons', () {
+    final weekday = TeacherSchedule.fromJson(
+      _scheduleJson(
+        id: 3,
+        name: '6th To 10th',
+        workingDays: const [1, 2, 3, 4, 5, 6],
+        lessonDays: const [1, 2, 3, 4, 6],
+      ),
+    );
+    final friday = TeacherSchedule.fromJson(
+      _scheduleJson(
+        id: 4,
+        name: '6th To 10th (FRIDAY)',
+        workingDays: const [1, 2, 3, 4, 5, 6],
+        lessonDays: const [5],
+      ),
+    );
+
+    expect(weekday.activeDays.map((day) => day.shortTitle), [
+      'Mon',
+      'Tue',
+      'Wed',
+      'Thu',
+      'Sat',
+    ]);
+    expect(friday.activeDays.map((day) => day.shortTitle), ['Fri']);
+    expect(weekday.defaultDay(weekday: DateTime.friday), DateTime.monday);
+    expect(friday.defaultDay(weekday: DateTime.friday), DateTime.friday);
+  });
+
+  testWidgets('shows only scheduled days on each timetable card', (tester) async {
+    final session = _teacherSession();
+    final fake = _FakeTimetableService(
+      TeacherTimetableData.fromJson({
+        'teacher': {'full_name': 'Sir Saad'},
+        'branch': {'branch_id': 1, 'branch_name': 'Avicenna Campus'},
+        'schedules': [
+          _scheduleJson(
+            id: 3,
+            name: '6th To 10th',
+            workingDays: const [1, 2, 3, 4, 5, 6],
+            lessonDays: const [1, 2, 3, 4, 6],
+          ),
+          _scheduleJson(
+            id: 4,
+            name: '6th To 10th (FRIDAY)',
+            workingDays: const [1, 2, 3, 4, 5, 6],
+            lessonDays: const [5],
+          ),
+        ],
+      }),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TeacherTimetableView(
+          session: session,
+          service: fake,
+          clock: () => DateTime(2026, 9, 18, 8, 0),
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
 
-    expect(find.text(AppStrings.freePeriod), findsOneWidget);
-    expect(find.text(AppStrings.periodNow), findsNothing);
+    expect(find.text('6th To 10th'), findsOneWidget);
+    expect(find.text('6th To 10th (FRIDAY)'), findsOneWidget);
+
+    final weekdayCard = find.byKey(const ValueKey('timetable-card-3'));
+    final fridayCard = find.byKey(const ValueKey('timetable-card-4'));
+
+    expect(find.descendant(of: weekdayCard, matching: find.text('Mon')), findsOneWidget);
+    expect(find.descendant(of: weekdayCard, matching: find.text('Tue')), findsOneWidget);
+    expect(find.descendant(of: weekdayCard, matching: find.text('Wed')), findsOneWidget);
+    expect(find.descendant(of: weekdayCard, matching: find.text('Thu')), findsOneWidget);
+    expect(find.descendant(of: weekdayCard, matching: find.text('Sat')), findsOneWidget);
+    expect(find.descendant(of: weekdayCard, matching: find.text('Fri')), findsNothing);
+
+    expect(find.descendant(of: fridayCard, matching: find.text('Fri')), findsOneWidget);
+    expect(find.descendant(of: fridayCard, matching: find.text('Mon')), findsNothing);
+    expect(find.descendant(of: fridayCard, matching: find.text('Sat')), findsNothing);
   });
 
   testWidgets('highlights the next period before it starts', (tester) async {

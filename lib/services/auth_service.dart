@@ -101,6 +101,19 @@ class AuthService {
     );
   }
 
+  Future<void> deleteAccount(AuthSession session) async {
+    final domain = session.school?.domain?.trim() ?? '';
+    if (domain.isEmpty) {
+      throw const ApiException('School domain is missing. Please sign in again.');
+    }
+
+    await _client.delete(
+      ApiEndpoints.deleteAccount,
+      token: session.token,
+      body: {'domain': domain},
+    );
+  }
+
   Future<void> logout(AuthSession session, {String? deviceId}) async {
     final domain = session.school?.domain?.trim() ?? '';
     if (domain.isEmpty) return;

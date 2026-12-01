@@ -7,6 +7,7 @@ class ApiEndpoints {
   static const String login = '/mobile/auth/login';
   static const String changePassword = '/mobile/auth/password';
   static const String logout = '/mobile/auth/logout';
+  static const String deleteAccount = '/mobile/auth/account';
   static const String device = '/mobile/auth/device';
   static const String me = '/mobile/auth/me';
   static const String teacherMyTimetable = '/mobile/teachers/my-timetable';
@@ -63,4 +64,17 @@ class ApiEndpoints {
       '/mobile/parents/students/curriculum';
   static const String parentStudentCurriculumShow =
       '/mobile/parents/students/curriculum/show';
+  static const String parentStudentCurriculumPdf =
+      '/mobile/parents/students/curriculum/pdf';
+  static const String parentStudentDailyDiaryPdf =
+      '/mobile/parents/students/daily-diary/pdf';
+  static const String parentStudentDatesheet =
+      '/mobile/parents/students/datesheet';
+  static const String parentStudentDatesheetPdf =
+      '/mobile/parents/students/datesheet/pdf';
+  static const String parentStudentResults = '/mobile/parents/students/results';
+  static const String parentStudentResultsShow =
+      '/mobile/parents/students/results/show';
+  static const String parentStudentResultsPdf =
+      '/mobile/parents/students/results/pdf';
 }

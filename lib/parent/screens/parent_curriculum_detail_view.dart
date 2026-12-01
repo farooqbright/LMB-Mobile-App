@@ -8,6 +8,8 @@ import '../../models/teacher_curriculum.dart';
 import '../../views/widgets/pull_to_refresh.dart';
 import '../models/parent_curriculum.dart';
 import '../services/parent_curriculum_service.dart';
+import '../services/parent_pdf_opener.dart';
+import '../widgets/parent_download_button.dart';
 
 class ParentCurriculumDetailView extends StatefulWidget {
   const ParentCurriculumDetailView({
@@ -15,11 +17,13 @@ class ParentCurriculumDetailView extends StatefulWidget {
     required this.session,
     required this.subject,
     this.service,
+    this.pdfOpener,
   });
 
   final AuthSession session;
   final ParentCurriculumSubject subject;
   final ParentCurriculumService? service;
+  final ParentPdfOpener? pdfOpener;
 
   @override
   State<ParentCurriculumDetailView> createState() =>
@@ -29,10 +33,13 @@ class ParentCurriculumDetailView extends StatefulWidget {
 class _ParentCurriculumDetailViewState extends State<ParentCurriculumDetailView> {
   late final ParentCurriculumService _service =
       widget.service ?? ParentCurriculumService();
+  late final ParentPdfOpener _opener =
+      widget.pdfOpener ?? const FileParentPdfOpener();
 
   String _tab = 'open';
   int _termIndex = 0;
   bool _loading = true;
+  bool _downloading = false;
   String? _errorMessage;
   TeacherCurriculumWeeks? _data;
 
@@ -88,12 +95,32 @@ class _ParentCurriculumDetailViewState extends State<ParentCurriculumDetailView>
     }
   }
 
+  Future<void> _downloadPdf() async {
+    await runParentPdfDownload(
+      context: context,
+      download: () => _service.downloadPdf(widget.session),
+      opener: _opener,
+      setBusy: (busy) {
+        if (!mounted) return;
+        setState(() => _downloading = busy);
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Text(widget.subject.title),
+        actions: [
+          ParentDownloadButton(
+            key: const ValueKey('download-curriculum-detail-pdf'),
+            compact: true,
+            busy: _downloading,
+            onPressed: _downloadPdf,
+          ),
+        ],
       ),
       body: _buildBody(),
     );
@@ -101,7 +128,7 @@ class _ParentCurriculumDetailViewState extends State<ParentCurriculumDetailView>
 
   Widget _buildBody() {
     if (_loading && _data == null) {
-      return const Center(
+      return Center(
         child: CircularProgressIndicator(color: AppColors.navy),
       );
     }
@@ -177,6 +204,15 @@ class _ParentCurriculumDetailViewState extends State<ParentCurriculumDetailView>
               color: AppColors.text,
               fontSize: 22,
               fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: ParentDownloadButton(
+              key: const ValueKey('download-curriculum-detail-pdf-button'),
+              busy: _downloading,
+              onPressed: _downloadPdf,
             ),
           ),
           if (contextLabel.isNotEmpty) ...[
@@ -532,7 +568,7 @@ class _WeekCard extends StatelessWidget {
                 ),
                 child: Text(
                   week.weekIndexLabel,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.navy,
                     fontWeight: FontWeight.w800,
                     fontSize: 12,

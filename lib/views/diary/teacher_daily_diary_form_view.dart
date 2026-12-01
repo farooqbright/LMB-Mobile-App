@@ -225,7 +225,7 @@ class _TeacherDailyDiaryFormViewState extends State<TeacherDailyDiaryFormView> {
 
   Widget _buildBody() {
     if (_loading && _entry == null) {
-      return const Center(
+      return Center(
         child: CircularProgressIndicator(color: AppColors.navy),
       );
     }
@@ -395,7 +395,7 @@ class _DateField extends StatelessWidget {
                     ),
                   ),
                   if (loading)
-                    const SizedBox(
+                    SizedBox(
                       width: 18,
                       height: 18,
                       child: CircularProgressIndicator(
@@ -576,7 +576,7 @@ class _DiaryField extends StatelessWidget {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: AppColors.navy, width: 1.4),
+              borderSide: BorderSide(color: AppColors.navy, width: 1.4),
             ),
           ),
         ),

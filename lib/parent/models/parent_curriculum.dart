@@ -6,6 +6,7 @@ class ParentCurriculumSubjects {
     this.branchName,
     this.sessionName,
     this.hasEnrollment = true,
+    this.canDownloadPdf = false,
     this.subjects = const [],
   });
 
@@ -15,6 +16,7 @@ class ParentCurriculumSubjects {
   final String? branchName;
   final String? sessionName;
   final bool hasEnrollment;
+  final bool canDownloadPdf;
   final List<ParentCurriculumSubject> subjects;
 
   String get classLabel {
@@ -48,6 +50,10 @@ class ParentCurriculumSubjects {
       sessionName: _asString(klass['session_name']) ??
           _asString(json['session_name']),
       hasEnrollment: json['has_enrollment'] != false,
+      canDownloadPdf: json['can_download_pdf'] == true ||
+          (json.containsKey('can_download_pdf')
+              ? false
+              : json['has_enrollment'] != false),
       subjects: _asObjectList(json['subjects'], ParentCurriculumSubject.fromJson),
     );
   }

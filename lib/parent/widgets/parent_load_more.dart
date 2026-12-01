@@ -16,7 +16,7 @@ class ParentLoadMore extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (loading) {
-      return const Padding(
+      return Padding(
         padding: EdgeInsets.symmetric(vertical: 8),
         child: Center(
           child: SizedBox(

@@ -172,11 +172,42 @@ class TeacherSchedule {
 
   int get key => timetableId ?? identityHashCode(this);
 
+  /// Days that actually have lessons on this timetable.
+  List<TimetableWorkingDay> get activeDays {
+    final daysWithLessons = <int>{};
+    if (grid.isNotEmpty) {
+      for (final row in grid) {
+        for (final cell in row.days) {
+          if (cell.lessons.isNotEmpty) daysWithLessons.add(cell.day);
+        }
+      }
+    }
+    for (final slot in slots) {
+      final day = slot.day;
+      if (day != null && day > 0) daysWithLessons.add(day);
+    }
+
+    if (daysWithLessons.isEmpty) return workingDays;
+
+    final known = {for (final day in workingDays) day.day: day};
+    final ordered = daysWithLessons.toList()..sort();
+    return [
+      for (final day in ordered)
+        known[day] ??
+            TimetableWorkingDay(
+              day: day,
+              label: TimetableWorkingDay.labelFor(day),
+            ),
+    ];
+  }
+
+  bool hasDay(int day) => activeDays.any((item) => item.day == day);
+
   int defaultDay({int? weekday}) {
     final today = weekday ?? DateTime.now().weekday;
-    final days = workingDays.map((day) => day.day).toSet();
+    final days = activeDays.map((day) => day.day).toSet();
     if (days.contains(today)) return today;
-    if (workingDays.isNotEmpty) return workingDays.first.day;
+    if (activeDays.isNotEmpty) return activeDays.first.day;
     return today;
   }
 
@@ -260,7 +291,23 @@ class TimetableWorkingDay {
   final int day;
   final String? label;
 
-  String get title => (label ?? '').trim().isNotEmpty ? label!.trim() : 'Day $day';
+  static const Map<int, String> weekdayNames = {
+    DateTime.monday: 'Monday',
+    DateTime.tuesday: 'Tuesday',
+    DateTime.wednesday: 'Wednesday',
+    DateTime.thursday: 'Thursday',
+    DateTime.friday: 'Friday',
+    DateTime.saturday: 'Saturday',
+    DateTime.sunday: 'Sunday',
+  };
+
+  static String labelFor(int day) => weekdayNames[day] ?? 'Day $day';
+
+  String get title {
+    final value = (label ?? '').trim();
+    if (value.isNotEmpty) return value;
+    return labelFor(day);
+  }
 
   String get shortTitle {
     if (title.length <= 3) return title;

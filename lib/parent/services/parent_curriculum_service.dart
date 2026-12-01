@@ -1,6 +1,7 @@
 import '../../core/constants/api_endpoints.dart';
 import '../../core/network/api_client.dart';
 import '../../core/network/api_exception.dart';
+import '../../core/network/downloaded_file.dart';
 import '../../models/auth_session.dart';
 import '../../models/teacher_curriculum.dart';
 import '../models/parent_curriculum.dart';
@@ -53,6 +54,15 @@ class ParentCurriculumService {
     );
 
     return TeacherCurriculumWeeks.fromJson(_dataMap(json));
+  }
+
+  Future<DownloadedFile> downloadPdf(AuthSession session) {
+    return _client.download(
+      ApiEndpoints.parentStudentCurriculumPdf,
+      token: session.token,
+      query: _baseQuery(session),
+      fallbackFilename: 'curriculum.pdf',
+    );
   }
 
   Map<String, dynamic> _dataMap(Map<String, dynamic> json) {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/constants/app_strings.dart';
 import '../core/theme/app_theme.dart';
+import '../core/theme/brand_theme.dart';
 import '../services/notification_router.dart';
 import '../services/push_notification_service.dart';
 import 'routes.dart';
@@ -25,14 +26,19 @@ class _LmsAppState extends State<LmsApp> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: AppStrings.appName,
-      debugShowCheckedModeBanner: false,
-      navigatorKey: LmsApp.navigatorKey,
-      theme: AppTheme.light,
-      initialRoute: AppRoutes.splash,
-      routes: AppRoutes.routes,
-      onGenerateRoute: AppRoutes.onGenerateRoute,
+    return ListenableBuilder(
+      listenable: BrandTheme.instance,
+      builder: (context, _) {
+        return MaterialApp(
+          title: AppStrings.appName,
+          debugShowCheckedModeBanner: false,
+          navigatorKey: LmsApp.navigatorKey,
+          theme: AppTheme.light,
+          initialRoute: AppRoutes.splash,
+          routes: AppRoutes.routes,
+          onGenerateRoute: AppRoutes.onGenerateRoute,
+        );
+      },
     );
   }
 }

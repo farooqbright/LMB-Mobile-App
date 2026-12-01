@@ -110,7 +110,7 @@ class _TeacherExamDetailViewState extends State<TeacherExamDetailView> {
 
   Widget _buildBody(TeacherExamSummary? exam) {
     if (_loading && exam == null) {
-      return const Center(
+      return Center(
         child: CircularProgressIndicator(color: AppColors.navy),
       );
     }
@@ -271,7 +271,7 @@ class _DatesheetCard extends StatelessWidget {
                   color: AppColors.highlightSoft,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(Icons.event_note_rounded, color: AppColors.navy),
+                child: Icon(Icons.event_note_rounded, color: AppColors.navy),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -332,7 +332,7 @@ class _ClassCard extends StatelessWidget {
                   color: AppColors.highlightSoft,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(Icons.school_rounded, color: AppColors.navy),
+                child: Icon(Icons.school_rounded, color: AppColors.navy),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -404,7 +404,7 @@ class _SectionCard extends StatelessWidget {
                   color: AppColors.highlightSoft,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(Icons.groups_rounded, color: AppColors.navy),
+                child: Icon(Icons.groups_rounded, color: AppColors.navy),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -417,7 +417,7 @@ class _SectionCard extends StatelessWidget {
                   ),
                 ),
               ),
-              const Text(
+              Text(
                 AppStrings.enterMarks,
                 style: TextStyle(
                   color: AppColors.navy,

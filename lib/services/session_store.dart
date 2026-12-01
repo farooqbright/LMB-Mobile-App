@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../core/theme/brand_theme.dart';
 import '../models/auth_session.dart';
 
 class SessionStore {
@@ -15,6 +16,7 @@ class SessionStore {
 
   Future<void> save(AuthSession session) async {
     current = session;
+    BrandTheme.instance.applyFromSchool(colorTone: session.school?.colorTone);
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_key, jsonEncode(session.toJson()));
@@ -25,6 +27,7 @@ class SessionStore {
 
   Future<void> update(AuthSession session) async {
     current = session;
+    BrandTheme.instance.applyFromSchool(colorTone: session.school?.colorTone);
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_key, jsonEncode(session.toJson()));
@@ -42,6 +45,7 @@ class SessionStore {
       final decoded = jsonDecode(raw);
       if (decoded is! Map) return null;
       current = AuthSession.fromJson(Map<String, dynamic>.from(decoded));
+      BrandTheme.instance.applyFromSchool(colorTone: current?.school?.colorTone);
       return current;
     } catch (_) {
       return null;
@@ -50,6 +54,7 @@ class SessionStore {
 
   Future<void> clear() async {
     current = null;
+    BrandTheme.instance.reset();
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove(_key);

@@ -72,7 +72,7 @@ class _TeacherExamsViewState extends State<TeacherExamsView> {
         listenable: _controller,
         builder: (context, _) {
           if (_controller.loading && _controller.data == null) {
-            return const Center(
+            return Center(
               child: CircularProgressIndicator(color: AppColors.navy),
             );
           }
@@ -307,7 +307,7 @@ class _ExamCard extends StatelessWidget {
                     const SizedBox(height: 8),
                     Text(
                       AppStrings.enterMarks,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.navy,
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
@@ -413,7 +413,7 @@ class _ExamLoadMore extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (loading) {
-      return const Padding(
+      return Padding(
         padding: EdgeInsets.symmetric(vertical: 8),
         child: Center(
           child: SizedBox(

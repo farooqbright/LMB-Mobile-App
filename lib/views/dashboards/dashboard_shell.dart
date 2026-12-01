@@ -4,11 +4,14 @@ import 'package:flutter/material.dart';
 import '../../app/routes.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_strings.dart';
+import '../../core/network/api_exception.dart';
 import '../../models/auth_session.dart';
+import '../../services/auth_service.dart';
 import '../../services/device_registrar.dart';
 import '../../services/session_store.dart';
 import '../../parent/widgets/parent_student_photo.dart';
 import '../profile/teacher_profile_view.dart';
+import '../school/school_info_view.dart';
 import '../widgets/pull_to_refresh.dart';
 import '../widgets/school_logo.dart';
 import '../widgets/user_avatar.dart';
@@ -27,6 +30,7 @@ class DashboardShell extends StatefulWidget {
     this.details = const [],
     this.homeContent,
     this.onRefresh,
+    this.authService,
   });
 
   final AuthSession session;
@@ -35,6 +39,7 @@ class DashboardShell extends StatefulWidget {
   final List<DashboardAction> homeActions;
   final Widget? homeContent;
   final Future<void> Function()? onRefresh;
+  final AuthService? authService;
 
   @override
   State<DashboardShell> createState() => _DashboardShellState();
@@ -44,10 +49,12 @@ class _DashboardShellState extends State<DashboardShell>
     with WidgetsBindingObserver {
   static const _homeTab = 0;
   static const _profileTab = 1;
-  static const _logoutTab = 2;
+  static const _schoolTab = 2;
 
-  final _navKey = GlobalKey<CurvedNavigationBarState>();
   int _tab = _homeTab;
+  bool _deletingAccount = false;
+
+  AuthService get _auth => widget.authService ?? AuthService();
 
   @override
   void initState() {
@@ -69,20 +76,91 @@ class _DashboardShellState extends State<DashboardShell>
     }
   }
 
+  Future<void> _confirmLogout() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text(AppStrings.signOutTitle),
+          content: const Text(AppStrings.signOutMessage),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: const Text(AppStrings.cancel),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              style: TextButton.styleFrom(foregroundColor: AppColors.error),
+              child: const Text(AppStrings.confirm),
+            ),
+          ],
+        );
+      },
+    );
+    if (confirmed != true || !mounted) return;
+    await _logout();
+  }
+
   Future<void> _logout() async {
+    final navigator = Navigator.of(context, rootNavigator: true);
     await DeviceRegistrar.instance().unregister(SessionStore.instance.current);
     await SessionStore.instance.clear();
-    if (!mounted) return;
-    Navigator.of(context).pushNamedAndRemoveUntil(AppRoutes.login, (_) => false);
+    navigator.pushNamedAndRemoveUntil(AppRoutes.login, (_) => false);
+  }
+
+  Future<void> _deleteAccount() async {
+    if (_deletingAccount) return;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text(AppStrings.deleteAccountTitle),
+          content: const Text(AppStrings.deleteAccountMessage),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: const Text(AppStrings.cancel),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              style: TextButton.styleFrom(foregroundColor: AppColors.error),
+              child: const Text(AppStrings.deleteAccountConfirm),
+            ),
+          ],
+        );
+      },
+    );
+    if (confirmed != true || !mounted) return;
+
+    final navigator = Navigator.of(context, rootNavigator: true);
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _deletingAccount = true);
+    try {
+      await _auth.deleteAccount(widget.session);
+      await SessionStore.instance.clear();
+      navigator.pushNamedAndRemoveUntil(AppRoutes.login, (_) => false);
+    } on ApiException catch (error) {
+      if (mounted) setState(() => _deletingAccount = false);
+      messenger.showSnackBar(
+        SnackBar(
+          backgroundColor: AppColors.error,
+          content: Text(error.message),
+        ),
+      );
+    } catch (_) {
+      if (mounted) setState(() => _deletingAccount = false);
+      messenger.showSnackBar(
+        const SnackBar(
+          backgroundColor: AppColors.error,
+          content: Text('Unable to delete account. Please try again.'),
+        ),
+      );
+    }
   }
 
   void _onNavTap(int index) {
-    if (index == _logoutTab) {
-      _navKey.currentState?.setPage(_tab);
-      _logout();
-      return;
-    }
-    if (index == _homeTab || index == _profileTab) {
+    if (index == _homeTab || index == _profileTab || index == _schoolTab) {
       setState(() => _tab = index);
     }
   }
@@ -97,6 +175,10 @@ class _DashboardShellState extends State<DashboardShell>
   }
 
   void _onActionTap(DashboardAction action) {
+    if (action.route == AppRoutes.deleteAccount) {
+      _deleteAccount();
+      return;
+    }
     if (action.route != null) {
       Navigator.of(context).pushNamed(action.route!, arguments: widget.session);
       return;
@@ -135,6 +217,7 @@ class _DashboardShellState extends State<DashboardShell>
           session: widget.session,
           actions: widget.actions,
           onActionTap: _onActionTap,
+          onSignOut: _confirmLogout,
         ),
         body: IndexedStack(
           index: _tab,
@@ -154,10 +237,10 @@ class _DashboardShellState extends State<DashboardShell>
                     session: widget.session,
                     details: widget.details,
                   ),
+            SchoolInfoContent(session: widget.session),
           ],
         ),
         bottomNavigationBar: CurvedNavigationBar(
-          key: _navKey,
           index: _tab,
           height: 60,
           color: AppColors.navy,
@@ -167,7 +250,7 @@ class _DashboardShellState extends State<DashboardShell>
           items: const [
             Icon(Icons.home_rounded, color: Colors.white, size: 26),
             Icon(Icons.person_rounded, color: Colors.white, size: 26),
-            Icon(Icons.logout_rounded, color: Colors.white, size: 26),
+            Icon(Icons.apartment_rounded, color: Colors.white, size: 26),
           ],
           onTap: _onNavTap,
         ),
@@ -270,7 +353,7 @@ class _HomeTab extends StatelessWidget {
         8,
         12,
       ),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -332,11 +415,13 @@ class _DashboardDrawer extends StatelessWidget {
     required this.session,
     required this.actions,
     required this.onActionTap,
+    required this.onSignOut,
   });
 
   final AuthSession session;
   final List<DashboardAction> actions;
   final ValueChanged<DashboardAction> onActionTap;
+  final VoidCallback onSignOut;
 
   @override
   Widget build(BuildContext context) {
@@ -358,7 +443,7 @@ class _DashboardDrawer extends StatelessWidget {
               20,
               24,
             ),
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
@@ -407,11 +492,14 @@ class _DashboardDrawer extends StatelessWidget {
               children: [
                 for (final action in actions)
                   ListTile(
-                    leading: Icon(action.icon, color: AppColors.navy),
+                    leading: Icon(
+                      action.icon,
+                      color: action.destructive ? AppColors.error : AppColors.navy,
+                    ),
                     title: Text(
                       action.label,
-                      style: const TextStyle(
-                        color: AppColors.text,
+                      style: TextStyle(
+                        color: action.destructive ? AppColors.error : AppColors.text,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -421,6 +509,27 @@ class _DashboardDrawer extends StatelessWidget {
                     },
                   ),
               ],
+            ),
+          ),
+          const Divider(height: 1),
+          SafeArea(
+            top: false,
+            child: ListTile(
+              leading: const Icon(
+                Icons.logout_rounded,
+                color: AppColors.error,
+              ),
+              title: const Text(
+                AppStrings.signOut,
+                style: TextStyle(
+                  color: AppColors.error,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              onTap: () {
+                Navigator.of(context).pop();
+                onSignOut();
+              },
             ),
           ),
         ],

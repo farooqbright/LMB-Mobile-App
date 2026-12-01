@@ -8,8 +8,8 @@ Register these exact IDs in Firebase. Do not change them if you want this curren
 
 | Platform | Value |
 |---|---|
-| Android package name | `com.example.lmssystem` |
-| iOS bundle ID | `com.example.lmssystem` |
+| Android package name | `com.myskoolix.lmssystem` |
+| iOS bundle ID | `com.myskoolix.lmssystem` |
 
 ## 1. Create the Firebase project
 
@@ -28,7 +28,7 @@ Register these exact IDs in Firebase. Do not change them if you want this curren
 ## 3. Add the Android app
 
 1. Project overview → **Add app** → **Android**
-2. Android package name: `com.example.lmssystem`
+2. Android package name: `com.myskoolix.lmssystem`
 3. App nickname: `LMS Android`
 4. Debug SHA-1: optional for now (needed later for some Google login features, not for basic FCM)
 5. Register the app
@@ -38,7 +38,7 @@ Register these exact IDs in Firebase. Do not change them if you want this curren
 ## 4. Add the iOS app
 
 1. Project overview → **Add app** → **iOS**
-2. iOS bundle ID: `com.example.lmssystem`
+2. iOS bundle ID: `com.myskoolix.lmssystem`
 3. App nickname: `LMS iOS`
 4. App Store ID: leave empty
 5. Register the app

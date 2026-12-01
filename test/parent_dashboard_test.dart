@@ -24,6 +24,7 @@ import 'package:lmssystem/parent/models/parent_fee_vouchers.dart';
 import 'package:lmssystem/parent/models/parent_special_remarks.dart';
 import 'package:lmssystem/parent/models/parent_timetable.dart';
 import 'package:lmssystem/parent/widgets/parent_student_photo.dart';
+import 'package:lmssystem/views/auth/change_password_view.dart';
 
 AuthSession _parentSession() {
   return AuthSession.fromJson({
@@ -435,6 +436,25 @@ void main() {
     );
     expect(find.text(AppStrings.results), findsWidgets);
     expect(find.text(AppStrings.datesheet), findsWidgets);
+    await tester.scrollUntilVisible(
+      find.text(AppStrings.changePassword),
+      80,
+      scrollable: find.descendant(
+        of: find.byType(Drawer),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    expect(find.text(AppStrings.changePassword), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text(AppStrings.deleteAccount),
+      80,
+      scrollable: find.descendant(
+        of: find.byType(Drawer),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    expect(find.text(AppStrings.deleteAccount), findsOneWidget);
+    expect(find.text(AppStrings.signOut), findsOneWidget);
   });
 
   testWidgets('tapping Daily Diary opens student diary', (tester) async {
@@ -588,6 +608,17 @@ void main() {
 
     await tester.tap(find.byIcon(Icons.menu_rounded));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.descendant(
+        of: find.byType(Drawer),
+        matching: find.text(AppStrings.timeTable),
+      ),
+      80,
+      scrollable: find.descendant(
+        of: find.byType(Drawer),
+        matching: find.byType(Scrollable),
+      ),
+    );
     await tester.tap(
       find.descendant(
         of: find.byType(Drawer),
@@ -639,5 +670,42 @@ void main() {
     expect(find.byType(ParentFeeVouchersView), findsOneWidget);
     expect(find.text(AppStrings.feeVouchersUnpaid), findsOneWidget);
     expect(find.text('FV-1001'), findsOneWidget);
+  });
+
+  testWidgets('drawer Change Password opens the form', (tester) async {
+    tester.view.physicalSize = const Size(800, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        onGenerateRoute: AppRoutes.onGenerateRoute,
+        home: ParentDashboardView(
+          session: _parentSession(),
+          attendanceService: _FakeAttendanceService(_presentToday()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.menu_rounded));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text(AppStrings.changePassword),
+      80,
+      scrollable: find.descendant(
+        of: find.byType(Drawer),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    await tester.tap(find.text(AppStrings.changePassword));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ChangePasswordView), findsOneWidget);
+    expect(find.text(AppStrings.currentPasswordLabel), findsOneWidget);
+    expect(find.text(AppStrings.newPasswordLabel), findsOneWidget);
+    expect(find.text(AppStrings.confirmPasswordLabel), findsOneWidget);
+    expect(find.text(AppStrings.updatePassword), findsOneWidget);
   });
 }

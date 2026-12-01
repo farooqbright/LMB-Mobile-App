@@ -110,7 +110,7 @@ class _TeacherDailyDiaryViewState extends State<TeacherDailyDiaryView> {
         listenable: _controller,
         builder: (context, _) {
           if (_controller.loading && _controller.data == null) {
-            return const Center(
+            return Center(
               child: CircularProgressIndicator(color: AppColors.navy),
             );
           }
@@ -246,7 +246,7 @@ class _ClassCard extends StatelessWidget {
                   color: AppColors.highlightSoft,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(Icons.school_rounded, color: AppColors.navy),
+                child: Icon(Icons.school_rounded, color: AppColors.navy),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -346,7 +346,7 @@ class _SectionCard extends StatelessWidget {
                       color: AppColors.highlightSoft,
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Icon(Icons.groups_rounded, color: AppColors.navy),
+                    child: Icon(Icons.groups_rounded, color: AppColors.navy),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -363,7 +363,7 @@ class _SectionCard extends StatelessWidget {
                         ),
                         if (section.isClassTeacher) ...[
                           const SizedBox(height: 2),
-                          const Text(
+                          Text(
                             AppStrings.classTeacherLabel,
                             style: TextStyle(
                               color: AppColors.navy,
@@ -414,7 +414,7 @@ class _SectionCard extends StatelessWidget {
                     label: const Text(AppStrings.specialRemarks),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.navy,
-                      side: const BorderSide(color: AppColors.navy),
+                      side: BorderSide(color: AppColors.navy),
                       visualDensity: VisualDensity.compact,
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     ),

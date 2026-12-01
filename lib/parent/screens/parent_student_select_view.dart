@@ -99,7 +99,7 @@ class _ParentStudentSelectViewState extends State<ParentStudentSelectView> {
               12,
               24,
             ),
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
@@ -284,7 +284,7 @@ class _StudentCard extends StatelessWidget {
                         const SizedBox(height: 4),
                         Text(
                           child.relation!.trim(),
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.navy,
                             fontWeight: FontWeight.w700,
                             fontSize: 12,

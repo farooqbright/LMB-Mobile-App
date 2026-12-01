@@ -1,0 +1,23 @@
+import org.gradle.api.tasks.compile.JavaCompile
+
+def silenceJavaCompile = { compile ->
+    compile.options.warnings = false
+    compile.options.deprecation = false
+    compile.options.compilerArgs.removeAll { arg ->
+        arg == "-Xlint:deprecation" || arg == "-deprecation"
+    }
+    ["-nowarn", "-Xlint:none", "-Xlint:-deprecation", "-Xlint:-unchecked", "-Xlint:-options"].each { flag ->
+        if (!compile.options.compilerArgs.contains(flag)) {
+            compile.options.compilerArgs.add(flag)
+        }
+    }
+}
+
+gradle.beforeProject { project ->
+    project.tasks.withType(JavaCompile).configureEach { compile ->
+        silenceJavaCompile(compile)
+        compile.doFirst {
+            silenceJavaCompile(compile)
+        }
+    }
+}

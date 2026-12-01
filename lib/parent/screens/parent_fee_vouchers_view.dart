@@ -55,7 +55,7 @@ class _ParentFeeVouchersViewState extends State<ParentFeeVouchersView> {
         listenable: _controller,
         builder: (context, _) {
           if (_controller.loading && _controller.data == null) {
-            return const Center(
+            return Center(
               child: CircularProgressIndicator(color: AppColors.navy),
             );
           }

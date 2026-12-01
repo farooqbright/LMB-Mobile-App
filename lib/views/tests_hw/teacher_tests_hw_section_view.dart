@@ -211,7 +211,7 @@ class _TeacherTestsHwSectionViewState extends State<TeacherTestsHwSectionView> {
 
   Widget _buildBody(String heading) {
     if (_loading && _data == null) {
-      return const Center(
+      return Center(
         child: CircularProgressIndicator(color: AppColors.navy),
       );
     }
@@ -365,7 +365,7 @@ class _TeacherTestsHwSectionViewState extends State<TeacherTestsHwSectionView> {
           if ((_data?.hasMore ?? false) || _loadingMore) ...[
             const SizedBox(height: 12),
             if (_loadingMore)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.symmetric(vertical: 8),
                 child: Center(
                   child: SizedBox(
@@ -425,7 +425,7 @@ class _SubjectCard extends StatelessWidget {
                   color: AppColors.highlightSoft,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(Icons.menu_book_rounded, color: AppColors.navy),
+                child: Icon(Icons.menu_book_rounded, color: AppColors.navy),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -462,7 +462,7 @@ class _SubjectCard extends StatelessWidget {
                   onPressed: onAddTest,
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.navy,
-                    side: const BorderSide(color: AppColors.navy),
+                    side: BorderSide(color: AppColors.navy),
                   ),
                   child: const Text(AppStrings.addTest),
                 ),
@@ -572,7 +572,7 @@ class _TypeBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = assessment.isAssignment ? const Color(0xFFB45309) : AppColors.navy;
+    final color = assessment.isAssignment ? Color(0xFFB45309) : AppColors.navy;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(

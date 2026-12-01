@@ -120,6 +120,8 @@ void main() {
     expect(data.schedule?.title, 'Class 5 — A');
     expect(data.schedule?.name, 'Winter timetable');
     expect(data.schedule?.slotCount, 2);
+    expect(data.schedule?.activeDays.map((day) => day.day), [1]);
+    expect(data.schedule?.defaultDay(weekday: DateTime.tuesday), 1);
 
     final monday = data.schedule!.cellsForDay(1);
     expect(monday, hasLength(1));
@@ -159,14 +161,14 @@ void main() {
     expect(find.text('Class 5 — A'), findsOneWidget);
     expect(find.textContaining('Winter timetable'), findsOneWidget);
     expect(find.text('Mon'), findsOneWidget);
-    expect(find.text('Tue'), findsOneWidget);
+    expect(find.text('Tue'), findsNothing);
     expect(find.text('Period 1'), findsOneWidget);
     expect(find.text('07:45 – 08:30'), findsOneWidget);
     expect(find.text('Mathematics'), findsOneWidget);
     expect(find.text('Sir Ali'), findsOneWidget);
   });
 
-  testWidgets('switching days shows free periods', (tester) async {
+  testWidgets('hides days that have no lessons', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         home: ParentTimetableView(
@@ -178,11 +180,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Tue'));
-    await tester.pumpAndSettle();
-
-    expect(find.text(AppStrings.freePeriod), findsOneWidget);
-    expect(find.text('Mathematics'), findsNothing);
+    expect(find.text('Mon'), findsOneWidget);
+    expect(find.text('Tue'), findsNothing);
+    expect(find.text('Mathematics'), findsOneWidget);
   });
 
   testWidgets('shows timetable error and retry', (tester) async {

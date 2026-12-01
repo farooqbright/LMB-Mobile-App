@@ -223,6 +223,7 @@ class _ParentDashboardViewState extends State<ParentDashboardView> {
 
     return DashboardShell(
       session: _session,
+      authService: widget.authService,
       onRefresh: () => _load(refresh: true),
       homeContent: Column(
         children: [
@@ -281,7 +282,20 @@ class _ParentDashboardViewState extends State<ParentDashboardView> {
           value: _session.schoolName,
         ),
       ],
-      actions: actions,
+      actions: [
+        ...actions,
+        const DashboardAction(
+          icon: Icons.lock_reset_rounded,
+          label: AppStrings.changePassword,
+          route: AppRoutes.changePassword,
+        ),
+        const DashboardAction(
+          icon: Icons.person_off_outlined,
+          label: AppStrings.deleteAccount,
+          route: AppRoutes.deleteAccount,
+          destructive: true,
+        ),
+      ],
     );
   }
 }
@@ -317,7 +331,7 @@ class _AttendanceStatusCard extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 12, 16),
             child: loading
-                ? const SizedBox(
+                ? SizedBox(
                     height: 72,
                     child: Center(
                       child: CircularProgressIndicator(color: AppColors.navy),

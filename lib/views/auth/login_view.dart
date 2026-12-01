@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../app/routes.dart';
 import '../../controllers/auth_controller.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_strings.dart';
+import '../../core/formatters/cnic_input_formatter.dart';
 import '../../models/login_credentials.dart';
 import '../../services/notification_router.dart';
 
@@ -48,13 +50,13 @@ class _LoginViewState extends State<LoginView> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: DecoratedBox(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.centerLeft,
             end: Alignment.centerRight,
             colors: [
               AppColors.navy,
-              Color(0xFF1E40AF),
+              AppColors.primaryDark,
               AppColors.navyDeep,
             ],
           ),
@@ -86,7 +88,7 @@ class _LoginViewState extends State<LoginView> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            const Text(
+                            Text(
                               AppStrings.appName,
                               textAlign: TextAlign.center,
                               style: TextStyle(
@@ -105,44 +107,6 @@ class _LoginViewState extends State<LoginView> {
                               ),
                             ),
                             const SizedBox(height: 28),
-                            const Text(
-                              AppStrings.schoolHostLabel,
-                              style: TextStyle(
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.text,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: RadioListTile<SchoolHostType>(
-                                    contentPadding: EdgeInsets.zero,
-                                    dense: true,
-                                    title: const Text(AppStrings.subdomainOption),
-                                    value: SchoolHostType.subdomain,
-                                    groupValue: _controller.hostType,
-                                    activeColor: AppColors.primary,
-                                    onChanged: _controller.isLoading
-                                        ? null
-                                        : _controller.setHostType,
-                                  ),
-                                ),
-                                Expanded(
-                                  child: RadioListTile<SchoolHostType>(
-                                    contentPadding: EdgeInsets.zero,
-                                    dense: true,
-                                    title: const Text(AppStrings.domainOption),
-                                    value: SchoolHostType.domain,
-                                    groupValue: _controller.hostType,
-                                    activeColor: AppColors.primary,
-                                    onChanged: _controller.isLoading
-                                        ? null
-                                        : _controller.setHostType,
-                                  ),
-                                ),
-                              ],
-                            ),
                             Text(
                               _controller.hostLabel,
                               style: const TextStyle(
@@ -164,23 +128,63 @@ class _LoginViewState extends State<LoginView> {
                               ),
                             ),
                             const SizedBox(height: 16),
-                            const Text(
-                              AppStrings.usernameLabel,
-                              style: TextStyle(
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: _AccountTypeButton(
+                                    label: AppStrings.parentsLogin,
+                                    icon: Icons.family_restroom_rounded,
+                                    selected: _controller.accountType ==
+                                        LoginAccountType.parent,
+                                    onTap: _controller.isLoading
+                                        ? null
+                                        : () => _controller.setAccountType(
+                                              LoginAccountType.parent,
+                                            ),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: _AccountTypeButton(
+                                    label: AppStrings.teachersLogin,
+                                    icon: Icons.school_rounded,
+                                    selected: _controller.accountType ==
+                                        LoginAccountType.teacher,
+                                    onTap: _controller.isLoading
+                                        ? null
+                                        : () => _controller.setAccountType(
+                                              LoginAccountType.teacher,
+                                            ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 16),
+                            Text(
+                              _controller.usernameFieldLabel,
+                              style: const TextStyle(
                                 fontWeight: FontWeight.w600,
                                 color: AppColors.text,
                               ),
                             ),
                             const SizedBox(height: 8),
                             TextFormField(
+                              key: ValueKey(_controller.accountType),
                               controller: _controller.usernameController,
                               enabled: !_controller.isLoading,
-                              keyboardType: TextInputType.text,
+                              keyboardType: _controller.isParentLogin
+                                  ? TextInputType.number
+                                  : TextInputType.emailAddress,
                               textInputAction: TextInputAction.next,
+                              inputFormatters: _controller.isParentLogin
+                                  ? <TextInputFormatter>[
+                                      CnicInputFormatter(),
+                                    ]
+                                  : const <TextInputFormatter>[],
                               onChanged: (_) => _controller.clearError(),
                               validator: _controller.validateUsername,
-                              decoration: const InputDecoration(
-                                hintText: AppStrings.usernameHint,
+                              decoration: InputDecoration(
+                                hintText: _controller.usernameFieldHint,
                               ),
                             ),
                             const SizedBox(height: 16),
@@ -265,6 +269,64 @@ class _LoginViewState extends State<LoginView> {
                 ),
               ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AccountTypeButton extends StatelessWidget {
+  const _AccountTypeButton({
+    required this.label,
+    required this.icon,
+    required this.selected,
+    this.onTap,
+  });
+
+  final String label;
+  final IconData icon;
+  final bool selected;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final foreground = selected ? Colors.white : AppColors.text;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOut,
+          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
+          decoration: BoxDecoration(
+            color: selected ? AppColors.primary : AppColors.background,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: selected ? AppColors.primary : AppColors.border,
+              width: 1.5,
+            ),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, color: foreground, size: 28),
+              const SizedBox(height: 8),
+              Text(
+                label,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: foreground,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 13,
+                  height: 1.2,
+                ),
+              ),
+            ],
           ),
         ),
       ),

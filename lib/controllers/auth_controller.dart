@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../core/constants/api_config.dart';
+import '../core/constants/app_strings.dart';
+import '../core/formatters/cnic_input_formatter.dart';
 import '../core/network/api_exception.dart';
 import '../models/auth_session.dart';
 import '../models/login_credentials.dart';
@@ -24,16 +26,25 @@ class AuthController extends ChangeNotifier {
   final formKey = GlobalKey<FormState>();
 
   SchoolHostType hostType = SchoolHostType.subdomain;
+  LoginAccountType accountType = LoginAccountType.parent;
   bool obscurePassword = true;
   bool isLoading = false;
   String? errorMessage;
 
   bool get isSubdomain => hostType == SchoolHostType.subdomain;
 
-  String get hostLabel => isSubdomain ? 'SubDomain' : 'Domain';
+  bool get isParentLogin => accountType == LoginAccountType.parent;
+
+  String get usernameFieldLabel =>
+      isParentLogin ? AppStrings.cnicLabel : AppStrings.emailLabel;
+
+  String get usernameFieldHint =>
+      isParentLogin ? AppStrings.cnicHint : AppStrings.emailHint;
+
+  String get hostLabel => isSubdomain ? AppStrings.subdomainFieldLabel : 'Domain';
 
   String get hostHint => isSubdomain
-      ? 'Enter subdomain, e.g. sls'
+      ? 'Enter school code or domain, e.g. sls'
       : 'Enter domain, e.g. sls.198.211.105.64.nip.io';
 
   void togglePasswordVisibility() {
@@ -48,6 +59,13 @@ class AuthController extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setAccountType(LoginAccountType? type) {
+    if (type == null || accountType == type) return;
+    accountType = type;
+    usernameController.clear();
+    notifyListeners();
+  }
+
   void clearError() {
     if (errorMessage == null) return;
     errorMessage = null;
@@ -59,35 +77,42 @@ class AuthController extends ChangeNotifier {
     if (text.isEmpty) {
       return '$hostLabel is required';
     }
+    var host = text.toLowerCase();
+    host = host.replaceFirst(RegExp(r'^https?://'), '');
+    host = host.split('/').first;
+
+    final subdomain = RegExp(r'^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?$');
+    final domain = RegExp(
+      r'^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+(?::\d{2,5})?$',
+    );
+
     if (isSubdomain) {
-      final subdomain = RegExp(r'^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?$');
-      if (!subdomain.hasMatch(text)) {
-        return 'Enter a valid subdomain';
+      if (!subdomain.hasMatch(host) && !domain.hasMatch(host)) {
+        return 'Enter a school code or domain, e.g. sls';
       }
-    } else {
-      var domain = text.toLowerCase();
-      domain = domain.replaceFirst(RegExp(r'^https?://'), '');
-      domain = domain.split('/').first;
-      final pattern = RegExp(
-        r'^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+(?::\d{2,5})?$',
-      );
-      if (!pattern.hasMatch(domain)) {
-        return 'Enter a valid domain, e.g. sls.198.211.105.64.nip.io';
-      }
+    } else if (!domain.hasMatch(host)) {
+      return 'Enter a valid domain, e.g. sls.198.211.105.64.nip.io';
     }
     return null;
   }
 
   String? validateUsername(String? value) {
     final text = value?.trim() ?? '';
-    if (text.isEmpty) {
-      return 'Username is required';
+    if (isParentLogin) {
+      if (text.isEmpty) {
+        return 'CNIC is required';
+      }
+      if (!CnicInputFormatter.isComplete(text)) {
+        return 'Enter a valid CNIC (00000-0000000-0)';
+      }
+      return null;
     }
 
-    final isEmail = text.contains('@') && text.contains('.');
-    final isCnic = RegExp(r'^\d{5}-\d{7}-\d$').hasMatch(text);
-    if (!isEmail && !isCnic) {
-      return 'Enter your email or CNIC';
+    if (text.isEmpty) {
+      return 'Email is required';
+    }
+    if (!RegExp(r'^[^@]+@[^@]+\.[^@]+$').hasMatch(text)) {
+      return 'Enter a valid email';
     }
     return null;
   }

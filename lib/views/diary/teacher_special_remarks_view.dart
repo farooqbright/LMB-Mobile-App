@@ -212,7 +212,7 @@ class _TeacherSpecialRemarksViewState extends State<TeacherSpecialRemarksView> {
 
   Widget _buildBody(String heading) {
     if (_loading && _data == null) {
-      return const Center(
+      return Center(
         child: CircularProgressIndicator(color: AppColors.navy),
       );
     }
@@ -385,7 +385,7 @@ class _DateField extends StatelessWidget {
                     ),
                   ),
                   if (loading)
-                    const SizedBox(
+                    SizedBox(
                       width: 16,
                       height: 16,
                       child: CircularProgressIndicator(
@@ -476,7 +476,7 @@ class _StudentRemarkRow extends StatelessWidget {
                 minLines: 2,
                 maxLines: 4,
                 maxLength: 2000,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: AppStrings.newRemarkLabel,
                   hintText: AppStrings.specialRemarkHint,
                   counterText: '',

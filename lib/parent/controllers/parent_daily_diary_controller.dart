@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../core/constants/app_strings.dart';
 import '../../core/network/api_exception.dart';
+import '../../core/network/downloaded_file.dart';
 import '../../models/auth_session.dart';
 import '../../models/teacher_attendance.dart';
 import '../models/parent_daily_diary.dart';
@@ -118,5 +119,9 @@ class ParentDailyDiaryController extends ChangeNotifier {
     period = ParentDiaryPeriod.date;
     notifyListeners();
     await load();
+  }
+
+  Future<DownloadedFile> downloadPdf() {
+    return _service.downloadPdf(session, query: query);
   }
 }

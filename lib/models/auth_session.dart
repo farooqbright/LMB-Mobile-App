@@ -9,12 +9,22 @@ class School {
     this.name,
     this.domain,
     this.logoUrl,
+    this.colorTone,
+    this.email,
+    this.phone,
+    this.address,
+    this.description,
   });
 
   final String? id;
   final String? name;
   final String? domain;
   final String? logoUrl;
+  final String? colorTone;
+  final String? email;
+  final String? phone;
+  final String? address;
+  final String? description;
 
   factory School.fromJson(Map<String, dynamic> json) {
     return School(
@@ -22,6 +32,11 @@ class School {
       name: json['name'] as String?,
       domain: json['domain'] as String?,
       logoUrl: json['logo_url'] as String?,
+      colorTone: _asColorTone(json['color_tone']),
+      email: json['email'] as String?,
+      phone: json['phone'] as String?,
+      address: json['address'] as String?,
+      description: json['description'] as String?,
     );
   }
 
@@ -30,6 +45,11 @@ class School {
         'name': name,
         'domain': domain,
         'logo_url': logoUrl,
+        'color_tone': colorTone,
+        'email': email,
+        'phone': phone,
+        'address': address,
+        'description': description,
       };
 }
 
@@ -685,6 +705,15 @@ class AuthSession {
         'selected_branch_id': selectedBranchId,
         'selected_student_id': selectedStudentId,
       };
+}
+
+String? _asColorTone(dynamic value) {
+  if (value is! String) return null;
+  var tone = value.trim().toLowerCase();
+  if (tone.isEmpty) return null;
+  if (!tone.startsWith('#')) tone = '#$tone';
+  if (!RegExp(r'^#[0-9a-f]{6}$').hasMatch(tone)) return null;
+  return tone;
 }
 
 int? _asInt(dynamic value) {

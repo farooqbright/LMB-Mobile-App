@@ -59,6 +59,8 @@ class ParentTimetableController extends ChangeNotifier {
   }
 
   int get currentDay {
-    return selectedDay ?? schedule?.defaultDay(weekday: now.weekday) ?? now.weekday;
+    final selected = selectedDay;
+    if (selected != null && schedule?.hasDay(selected) == true) return selected;
+    return schedule?.defaultDay(weekday: now.weekday) ?? now.weekday;
   }
 }

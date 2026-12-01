@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 
-import '../core/constants/app_strings.dart';
 import '../models/auth_session.dart';
 import '../parent/screens/parent_attendance_view.dart';
 import '../parent/screens/parent_daily_diary_view.dart';
 import '../parent/screens/parent_dashboard_view.dart';
 import '../parent/screens/parent_fee_vouchers_view.dart';
-import '../parent/screens/parent_placeholder_view.dart';
 import '../parent/screens/parent_special_remarks_view.dart';
 import '../parent/screens/parent_student_select_view.dart';
 import '../parent/screens/parent_curriculum_view.dart';
+import '../parent/screens/parent_datesheet_view.dart';
+import '../parent/screens/parent_results_view.dart';
 import '../parent/screens/parent_timetable_view.dart';
 import '../services/session_store.dart';
 import '../services/teacher_phase_test_service.dart';
@@ -56,6 +56,7 @@ class AppRoutes {
   static const String teacherTestsHw = '/teacher-tests-hw';
   static const String teacherBranchSelect = '/teacher-branches';
   static const String changePassword = '/change-password';
+  static const String deleteAccount = '/delete-account';
 
   static Map<String, WidgetBuilder> get routes => {
         splash: (_) => const SplashView(),
@@ -149,14 +150,14 @@ class AppRoutes {
     if (settings.name == parentResults) {
       return _parentRoute(
         settings,
-        (_) => const ParentPlaceholderView(title: AppStrings.results),
+        (session) => ParentResultsView(session: session),
       );
     }
 
     if (settings.name == parentDatesheet) {
       return _parentRoute(
         settings,
-        (_) => const ParentPlaceholderView(title: AppStrings.datesheet),
+        (session) => ParentDatesheetView(session: session),
       );
     }
 

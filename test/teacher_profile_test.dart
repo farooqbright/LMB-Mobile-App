@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lmssystem/app/routes.dart';
+import 'package:lmssystem/core/constants/app_strings.dart';
 import 'package:lmssystem/models/auth_session.dart';
+import 'package:lmssystem/services/device_registrar.dart';
 import 'package:lmssystem/views/dashboards/teacher_dashboard_view.dart';
 import 'package:lmssystem/views/profile/teacher_profile_view.dart';
+import 'package:lmssystem/views/school/school_info_view.dart';
 import 'package:lmssystem/views/widgets/school_logo.dart';
 import 'package:lmssystem/views/widgets/user_avatar.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 AuthSession _teacherSession() {
   return AuthSession.fromJson({
@@ -68,7 +72,8 @@ void main() {
     expect(find.byIcon(Icons.menu_rounded), findsOneWidget);
     expect(find.byIcon(Icons.home_rounded), findsWidgets);
     expect(find.byIcon(Icons.person_rounded), findsOneWidget);
-    expect(find.byIcon(Icons.logout_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.apartment_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.logout_rounded), findsNothing);
     expect(find.byIcon(Icons.arrow_back_rounded), findsNothing);
 
     await tester.tap(find.byIcon(Icons.menu_rounded));
@@ -80,11 +85,19 @@ void main() {
     expect(find.text('My Attendance'), findsNWidgets(2));
     expect(find.text('Class Attendance'), findsNWidgets(2));
     expect(find.text('Daily Diary'), findsNWidgets(2));
-    expect(find.text('Curriculum'), findsNWidgets(2));
     final drawerScrollable = find.descendant(
       of: find.byType(Drawer),
       matching: find.byType(Scrollable),
     );
+    await tester.scrollUntilVisible(
+      find.descendant(
+        of: find.byType(Drawer),
+        matching: find.text('Curriculum'),
+      ),
+      80,
+      scrollable: drawerScrollable,
+    );
+    expect(find.text('Curriculum'), findsNWidgets(2));
     await tester.scrollUntilVisible(
       find.descendant(
         of: find.byType(Drawer),
@@ -113,15 +126,6 @@ void main() {
     );
     expect(find.text('Phase Tests'), findsNWidgets(2));
     await tester.scrollUntilVisible(
-      find.text('Student Info'),
-      80,
-      scrollable: find.descendant(
-        of: find.byType(Drawer),
-        matching: find.byType(Scrollable),
-      ),
-    );
-    expect(find.text('Student Info'), findsOneWidget);
-    await tester.scrollUntilVisible(
       find.text('Change Password'),
       80,
       scrollable: find.descendant(
@@ -130,6 +134,8 @@ void main() {
       ),
     );
     expect(find.text('Change Password'), findsOneWidget);
+    expect(find.text('Sign out'), findsOneWidget);
+    expect(find.byIcon(Icons.logout_rounded), findsOneWidget);
     expect(find.byType(UserAvatar), findsOneWidget);
   });
 
@@ -152,5 +158,75 @@ void main() {
     expect(find.text('Ahmed Khan'), findsOneWidget);
     expect(find.text('T-01'), findsOneWidget);
     expect(find.text('Main Campus'), findsOneWidget);
+  });
+
+  testWidgets('teacher bottom bar opens school information', (tester) async {
+    final session = _teacherSession();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        onGenerateRoute: AppRoutes.onGenerateRoute,
+        home: TeacherDashboardView(session: session),
+      ),
+    );
+
+    await tester.tap(find.byIcon(Icons.apartment_rounded));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SchoolInfoContent), findsOneWidget);
+    expect(find.text(AppStrings.schoolInformation), findsOneWidget);
+    expect(find.text('SLS'), findsWidgets);
+    expect(find.text('Domain'), findsOneWidget);
+    expect(find.text('sls.localhost'), findsOneWidget);
+    expect(find.text('Main Campus'), findsOneWidget);
+  });
+
+  testWidgets('drawer Sign out asks to confirm before leaving', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    DeviceRegistrar.debugInstance = DeviceRegistrar(enabled: false);
+    addTearDown(() => DeviceRegistrar.debugInstance = null);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        initialRoute: '/home',
+        onGenerateRoute: (settings) {
+          if (settings.name == '/home') {
+            return MaterialPageRoute(
+              builder: (_) => TeacherDashboardView(session: _teacherSession()),
+            );
+          }
+          if (settings.name == AppRoutes.login) {
+            return MaterialPageRoute(
+              builder: (_) => const Scaffold(body: Text('Signed out')),
+            );
+          }
+          return AppRoutes.onGenerateRoute(settings);
+        },
+      ),
+    );
+
+    await tester.tap(find.byIcon(Icons.menu_rounded));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AppStrings.signOut));
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppStrings.signOutTitle), findsOneWidget);
+    expect(find.text(AppStrings.signOutMessage), findsOneWidget);
+    expect(find.text(AppStrings.cancel), findsOneWidget);
+    expect(find.text(AppStrings.confirm), findsOneWidget);
+
+    await tester.tap(find.text(AppStrings.cancel));
+    await tester.pumpAndSettle();
+    expect(find.text('Signed out'), findsNothing);
+    expect(find.text('My Timetable'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.menu_rounded));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AppStrings.signOut));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AppStrings.confirm));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Signed out'), findsOneWidget);
   });
 }
