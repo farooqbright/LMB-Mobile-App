@@ -164,6 +164,22 @@ class AppStrings {
   static const String noWeekChapters = 'No curriculum details listed for this week';
   static const String noWeekTopics = 'No topics listed';
   static const String weekUpdated = 'Week updated.';
+  static const String specialTasks = 'Special Tasks';
+  static const String specialTasksToMe = 'Assigned to me';
+  static const String specialTasksByMe = 'Assigned by me';
+  static const String specialTasksEmpty = 'No special tasks';
+  static const String specialTasksEmptyHint =
+      'Tasks assigned to you, or tasks you assign, will appear here.';
+  static const String assignSpecialTask = 'Assign task';
+  static const String specialTaskDue = 'Due';
+  static const String specialTaskTeam = 'Team';
+  static const String specialTaskLead = 'Team lead';
+  static const String specialTaskAssignedBy = 'Assigned by';
+  static const String specialTaskNote = 'Completion note';
+  static const String specialTaskComments = 'Comments';
+  static const String specialTaskCommentHint = 'Write a comment';
+  static const String specialTaskPost = 'Post';
+  static const String specialTaskUpdateStatus = 'Update status';
   static const String specialRemarks = 'Special Remarks';
   static const String saveRemarks = 'Save Remarks';
   static const String newRemarkLabel = 'New remark';

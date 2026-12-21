@@ -54,6 +54,11 @@ const _teacherFeatureActions = [
     route: AppRoutes.teacherSpecialRemarks,
   ),
   DashboardAction(
+    icon: Icons.assignment_turned_in_outlined,
+    label: AppStrings.specialTasks,
+    route: AppRoutes.teacherSpecialTasks,
+  ),
+  DashboardAction(
     icon: Icons.quiz_rounded,
     label: AppStrings.exams,
     route: AppRoutes.teacherExams,
