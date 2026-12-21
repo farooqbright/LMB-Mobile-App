@@ -41,11 +41,17 @@ class _TeacherClassAttendanceMarkViewState extends State<TeacherClassAttendanceM
 
   DateTime get _now => widget.clock?.call() ?? DateTime.now();
 
+  static const _offDayStatus = ClassAttendanceStatusOption(
+    key: 'offday',
+    label: 'Off day',
+  );
+
   static const _fallbackStatuses = [
     ClassAttendanceStatusOption(key: 'present', label: 'Present'),
     ClassAttendanceStatusOption(key: 'absent', label: 'Absent'),
-    ClassAttendanceStatusOption(key: 'late', label: 'Late'),
+    _offDayStatus,
     ClassAttendanceStatusOption(key: 'leave', label: 'Leave'),
+    ClassAttendanceStatusOption(key: 'late', label: 'Late'),
   ];
 
   @override
@@ -237,7 +243,7 @@ class _TeacherClassAttendanceMarkViewState extends State<TeacherClassAttendanceM
 
     final data = _data;
     final heading = data?.heading ?? '${widget.classItem.title} — ${widget.section.displayName}';
-    final statuses = (data?.statuses.isNotEmpty ?? false) ? data!.statuses : _fallbackStatuses;
+    final statuses = _statusesFor(data);
     final subtitle = [
       data?.sessionName ?? widget.classItem.sessionLabel,
       '${_students.length} student${_students.length == 1 ? '' : 's'}',
@@ -299,6 +305,7 @@ class _TeacherClassAttendanceMarkViewState extends State<TeacherClassAttendanceM
           const SizedBox(height: 12),
           Wrap(
             spacing: 8,
+            runSpacing: 8,
             children: [
               OutlinedButton(
                 onPressed: _saving ? null : () => _setAll('present'),
@@ -307,6 +314,10 @@ class _TeacherClassAttendanceMarkViewState extends State<TeacherClassAttendanceM
               OutlinedButton(
                 onPressed: _saving ? null : () => _setAll('absent'),
                 child: const Text(AppStrings.markAllAbsent),
+              ),
+              OutlinedButton(
+                onPressed: _saving ? null : () => _setAll('offday'),
+                child: const Text(AppStrings.markAllDayOff),
               ),
             ],
           ),
@@ -335,6 +346,24 @@ class _TeacherClassAttendanceMarkViewState extends State<TeacherClassAttendanceM
       ],
       ),
     );
+  }
+
+  List<ClassAttendanceStatusOption> _statusesFor(TeacherClassAttendanceMark? data) {
+    final fromApi = data?.statuses ?? const [];
+    if (fromApi.isEmpty) return _fallbackStatuses;
+    if (fromApi.any((status) => status.key == 'offday')) return fromApi;
+
+    final statuses = <ClassAttendanceStatusOption>[];
+    var inserted = false;
+    for (final status in fromApi) {
+      statuses.add(status);
+      if (status.key == 'absent') {
+        statuses.add(_offDayStatus);
+        inserted = true;
+      }
+    }
+    if (!inserted) statuses.add(_offDayStatus);
+    return statuses;
   }
 }
 
@@ -570,6 +599,8 @@ Color _statusColor(String key) {
       return const Color(0xFFC2410C);
     case 'leave':
       return const Color(0xFF1D4ED8);
+    case 'offday':
+      return const Color(0xFF334155);
     default:
       return AppColors.navy;
   }

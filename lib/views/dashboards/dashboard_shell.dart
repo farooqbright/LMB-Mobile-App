@@ -81,6 +81,8 @@ class _DashboardShellState extends State<DashboardShell>
       context: context,
       builder: (context) {
         return AlertDialog(
+          backgroundColor: Colors.white,
+          surfaceTintColor: Colors.white,
           title: const Text(AppStrings.signOutTitle),
           content: const Text(AppStrings.signOutMessage),
           actions: [

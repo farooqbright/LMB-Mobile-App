@@ -179,6 +179,7 @@ class _TodaySummary extends StatelessWidget {
       _Stat(label: 'Absent', value: '${summary.absent}'),
       _Stat(label: 'Late', value: '${summary.late}'),
       _Stat(label: 'Leave', value: '${summary.leave}'),
+      _Stat(label: 'Off day', value: '${summary.offday}'),
       _Stat(label: 'Pending', value: '${summary.unmarked}'),
     ];
 

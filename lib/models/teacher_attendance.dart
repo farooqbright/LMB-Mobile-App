@@ -316,6 +316,10 @@ class AttendanceStatusStyle {
     background: Color(0xFFF5F3FF),
     foreground: Color(0xFF5B21B6),
   );
+  static const offday = AttendanceStatusStyle(
+    background: Color(0xFFF8FAFC),
+    foreground: Color(0xFF334155),
+  );
   static const shortLeave = AttendanceStatusStyle(
     background: Color(0xFFFDF2F8),
     foreground: Color(0xFFBE185D),
@@ -335,6 +339,8 @@ class AttendanceStatusStyle {
         return late;
       case 'leave':
         return leave;
+      case 'offday':
+        return offday;
       case 'short_leave':
         return shortLeave;
       default:

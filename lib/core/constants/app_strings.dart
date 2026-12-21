@@ -338,6 +338,7 @@ class AppStrings {
   static const String attendanceDate = 'Attendance Date';
   static const String markAllPresent = 'Mark all Present';
   static const String markAllAbsent = 'Mark all Absent';
+  static const String markAllDayOff = 'Mark All Day Off';
   static const String saveAttendance = 'Save Attendance';
   static const String updateAttendance = 'Update Attendance';
   static const String noClassAttendanceStudents = 'No active students found in this class and section.';

@@ -32,6 +32,7 @@ class ClassAttendanceSummary {
     this.absent = 0,
     this.late = 0,
     this.leave = 0,
+    this.offday = 0,
   });
 
   final int total;
@@ -41,6 +42,7 @@ class ClassAttendanceSummary {
   final int absent;
   final int late;
   final int leave;
+  final int offday;
 
   factory ClassAttendanceSummary.fromJson(Map<String, dynamic> json) {
     return ClassAttendanceSummary(
@@ -51,6 +53,7 @@ class ClassAttendanceSummary {
       absent: _asInt(json['absent']) ?? 0,
       late: _asInt(json['late']) ?? 0,
       leave: _asInt(json['leave']) ?? 0,
+      offday: _asInt(json['offday']) ?? 0,
     );
   }
 }
@@ -96,6 +99,7 @@ class ClassAttendanceSection {
     this.absent = 0,
     this.late = 0,
     this.leave = 0,
+    this.offday = 0,
     this.action,
   });
 
@@ -108,6 +112,7 @@ class ClassAttendanceSection {
   final int absent;
   final int late;
   final int leave;
+  final int offday;
   final String? action;
 
   String get title => (sectionName ?? '').trim().isNotEmpty ? sectionName!.trim() : 'Section';
@@ -131,6 +136,7 @@ class ClassAttendanceSection {
       absent: _asInt(json['absent']) ?? 0,
       late: _asInt(json['late']) ?? 0,
       leave: _asInt(json['leave']) ?? 0,
+      offday: _asInt(json['offday']) ?? 0,
       action: _asString(json['action']),
     );
   }

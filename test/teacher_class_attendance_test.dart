@@ -51,6 +51,7 @@ Map<String, dynamic> _classesPayload() {
       'absent': 1,
       'late': 1,
       'leave': 0,
+      'offday': 0,
     },
     'classes': [
       {
@@ -69,6 +70,7 @@ Map<String, dynamic> _classesPayload() {
             'absent': 1,
             'late': 1,
             'leave': 0,
+            'offday': 0,
             'action': 'Update',
           },
           {
@@ -81,6 +83,7 @@ Map<String, dynamic> _classesPayload() {
             'absent': 0,
             'late': 0,
             'leave': 0,
+            'offday': 0,
             'action': 'Mark',
           },
         ],
@@ -106,8 +109,9 @@ Map<String, dynamic> _markPayload() {
     'statuses': [
       {'key': 'present', 'label': 'Present'},
       {'key': 'absent', 'label': 'Absent'},
-      {'key': 'late', 'label': 'Late'},
+      {'key': 'offday', 'label': 'Off day'},
       {'key': 'leave', 'label': 'Leave'},
+      {'key': 'late', 'label': 'Late'},
     ],
     'students': [
       {
@@ -203,6 +207,7 @@ void main() {
     expect(data.teacherName, 'Sir Tanveer');
     expect(data.summary.total, 32);
     expect(data.summary.unmarked, 12);
+    expect(data.summary.offday, 0);
     expect(data.classes.single.title, 'Grade 5');
     expect(data.classes.single.sections.first.displayName, 'Section A');
     expect(data.classes.single.sections.last.actionLabel, 'Mark');
@@ -307,6 +312,8 @@ void main() {
     expect(find.byType(TeacherClassAttendanceMarkView), findsOneWidget);
     expect(find.text('1. Ali Khan'), findsOneWidget);
     expect(find.text('2. Sara Ahmed'), findsOneWidget);
+    expect(find.text('Off day'), findsWidgets);
+    expect(find.text(AppStrings.markAllDayOff), findsOneWidget);
     expect(fake.lastMarkDate, '2026-09-17');
   });
 
@@ -334,6 +341,62 @@ void main() {
     expect(fake.lastSave, isNotNull);
     expect(fake.lastSave!['attendance']['21'], 'absent');
     expect(find.text('Attendance saved for 2 students.'), findsOneWidget);
+  });
+
+  testWidgets('marks all students as day off', (tester) async {
+    final fake = _FakeClassAttendanceService();
+    final classes = TeacherClassAttendanceClasses.fromJson(_classesPayload());
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TeacherClassAttendanceMarkView(
+          session: _teacherSession(),
+          classItem: classes.classes.single,
+          section: classes.classes.single.sections.last,
+          service: fake,
+          clock: () => DateTime(2026, 9, 17),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(AppStrings.markAllDayOff));
+    await tester.tap(find.text(AppStrings.saveAttendance));
+    await tester.pump();
+
+    expect(fake.lastSave, isNotNull);
+    expect(fake.lastSave!['attendance']['21'], 'offday');
+    expect(fake.lastSave!['attendance']['22'], 'offday');
+  });
+
+  testWidgets('shows Off day when the API omits that status', (tester) async {
+    final payload = Map<String, dynamic>.from(_markPayload());
+    payload['statuses'] = [
+      {'key': 'present', 'label': 'Present'},
+      {'key': 'absent', 'label': 'Absent'},
+      {'key': 'late', 'label': 'Late'},
+      {'key': 'leave', 'label': 'Leave'},
+    ];
+    final fake = _FakeClassAttendanceService(
+      mark: TeacherClassAttendanceMark.fromJson(payload),
+    );
+    final classes = TeacherClassAttendanceClasses.fromJson(_classesPayload());
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TeacherClassAttendanceMarkView(
+          session: _teacherSession(),
+          classItem: classes.classes.single,
+          section: classes.classes.single.sections.last,
+          service: fake,
+          clock: () => DateTime(2026, 9, 17),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Off day'), findsWidgets);
+    expect(find.text(AppStrings.markAllDayOff), findsOneWidget);
   });
 
   testWidgets('tapping Class Attendance opens the teacher class list', (tester) async {
