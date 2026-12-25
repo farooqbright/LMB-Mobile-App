@@ -13,6 +13,7 @@ import '../../services/session_store.dart';
 import '../../views/widgets/pull_to_refresh.dart';
 import '../../views/widgets/school_logo.dart';
 import '../widgets/parent_student_photo.dart';
+import '../../views/students/student_name_link.dart';
 
 class ParentStudentSelectView extends StatefulWidget {
   const ParentStudentSelectView({
@@ -191,6 +192,11 @@ class _ParentStudentSelectViewState extends State<ParentStudentSelectView> {
                           ),
                           selected: _session.selectedStudentId == child.studentId,
                           onTap: () => _select(child),
+                          onNameTap: () => openStudentProfile(
+                            context,
+                            session: _session,
+                            studentId: child.studentId,
+                          ),
                         );
                       },
                     ),
@@ -208,12 +214,14 @@ class _StudentCard extends StatelessWidget {
     required this.photoUrl,
     required this.selected,
     required this.onTap,
+    required this.onNameTap,
   });
 
   final ParentChild child;
   final String? photoUrl;
   final bool selected;
   final VoidCallback onTap;
+  final VoidCallback onNameTap;
 
   @override
   Widget build(BuildContext context) {
@@ -247,15 +255,20 @@ class _StudentCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        child.title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: selected && !inactive ? AppColors.navy : AppColors.text,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 17,
-                          height: 1.25,
+                      GestureDetector(
+                        onTap: onNameTap,
+                        child: Text(
+                          child.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: AppColors.navy,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 17,
+                            height: 1.25,
+                            decoration: TextDecoration.underline,
+                            decorationColor: AppColors.navy,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 4),

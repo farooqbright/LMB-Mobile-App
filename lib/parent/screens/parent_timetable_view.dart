@@ -6,6 +6,7 @@ import '../../models/auth_session.dart';
 import '../../models/teacher_timetable.dart';
 import '../controllers/parent_timetable_controller.dart';
 import '../models/parent_timetable.dart';
+import '../../views/students/student_name_link.dart';
 import '../../views/widgets/pull_to_refresh.dart';
 import '../services/parent_timetable_service.dart';
 
@@ -107,6 +108,13 @@ class _ParentTimetableViewState extends State<ParentTimetableView> {
                       : studentName,
                   classLabel: classLabel,
                   branchName: branchName,
+                  onNameTap: studentName == null || studentName.isEmpty
+                      ? null
+                      : () => openStudentProfile(
+                            context,
+                            session: widget.session,
+                            studentId: widget.session.selectedStudentId ?? 0,
+                          ),
                 ),
                 const SizedBox(height: 12),
                 if (!data.hasEnrollment)
@@ -134,11 +142,13 @@ class _StudentHeader extends StatelessWidget {
     required this.name,
     required this.classLabel,
     required this.branchName,
+    this.onNameTap,
   });
 
   final String name;
   final String classLabel;
   final String branchName;
+  final VoidCallback? onNameTap;
 
   @override
   Widget build(BuildContext context) {
@@ -158,12 +168,17 @@ class _StudentHeader extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            name,
-            style: const TextStyle(
-              color: AppColors.text,
-              fontWeight: FontWeight.w800,
-              fontSize: 18,
+          InkWell(
+            onTap: onNameTap,
+            child: Text(
+              name,
+              style: TextStyle(
+                color: onNameTap == null ? AppColors.text : AppColors.navy,
+                fontWeight: FontWeight.w800,
+                fontSize: 18,
+                decoration: onNameTap == null ? null : TextDecoration.underline,
+                decorationColor: AppColors.navy,
+              ),
             ),
           ),
           if (subtitle.isNotEmpty) ...[

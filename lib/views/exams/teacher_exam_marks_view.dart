@@ -7,6 +7,7 @@ import '../../core/network/api_exception.dart';
 import '../../models/auth_session.dart';
 import '../../models/teacher_exam.dart';
 import '../../services/teacher_exam_service.dart';
+import '../students/student_name_link.dart';
 import '../widgets/pull_to_refresh.dart';
 import 'teacher_exam_module_copy.dart';
 
@@ -444,6 +445,7 @@ class _TeacherExamMarksViewState extends State<TeacherExamMarksView> {
           _StudentMarksCard(
             index: i + 1,
             student: data.students[i],
+            session: widget.session,
             subjects: data.subjects,
             marks: _marks,
             absent: _absent,
@@ -464,6 +466,7 @@ class _StudentMarksCard extends StatelessWidget {
   const _StudentMarksCard({
     required this.index,
     required this.student,
+    required this.session,
     required this.subjects,
     required this.marks,
     required this.absent,
@@ -475,6 +478,7 @@ class _StudentMarksCard extends StatelessWidget {
 
   final int index;
   final TeacherExamStudent student;
+  final AuthSession session;
   final List<TeacherExamSubject> subjects;
   final Map<String, TextEditingController> marks;
   final Map<String, bool> absent;
@@ -513,13 +517,11 @@ class _StudentMarksCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      '$index. ${student.displayName}',
-                      style: const TextStyle(
-                        color: AppColors.text,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                      ),
+                    StudentNameLink(
+                      name: student.displayName,
+                      prefix: '$index. ',
+                      session: session,
+                      studentId: student.id,
                     ),
                     if (student.displayRoll.isNotEmpty)
                       Text(

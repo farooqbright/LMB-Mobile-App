@@ -11,6 +11,7 @@ import '../../services/announcement_service.dart';
 import '../../services/auth_service.dart';
 import '../../services/session_store.dart';
 import '../../views/dashboards/dashboard_shell.dart';
+import '../../views/students/student_name_link.dart';
 import '../../widgets/announcements_banner.dart';
 import '../models/parent_attendance.dart';
 import '../services/parent_attendance_service.dart';
@@ -255,7 +256,15 @@ class _ParentDashboardViewState extends State<ParentDashboardView> {
               : _session.welcomeName,
         ),
         if (child != null) ...[
-          DashboardDetail(label: 'Student', value: child.title),
+          DashboardDetail(
+            label: 'Student',
+            value: child.title,
+            onTap: () => openStudentProfile(
+              context,
+              session: _session,
+              studentId: child.studentId,
+            ),
+          ),
           if (child.classLabel.isNotEmpty)
             DashboardDetail(label: 'Class', value: child.classLabel),
           if ((child.rollNumber ?? '').trim().isNotEmpty)

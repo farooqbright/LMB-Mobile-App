@@ -46,6 +46,7 @@ class AppStrings {
   static const String signOutMessage = 'Are you sure you want to sign out?';
   static const String confirm = 'Confirm';
   static const String profile = 'Profile';
+  static const String studentProfile = 'Student Profile';
   static const String schoolInformation = 'School information';
   static const String home = 'Home';
   static const String menu = 'Menu';

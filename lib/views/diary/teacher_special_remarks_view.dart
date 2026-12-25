@@ -7,6 +7,7 @@ import '../../models/auth_session.dart';
 import '../../models/teacher_daily_diary.dart';
 import '../../models/teacher_special_remarks.dart';
 import '../../services/teacher_daily_diary_service.dart';
+import '../students/student_name_link.dart';
 import '../widgets/pull_to_refresh.dart';
 
 class TeacherSpecialRemarksView extends StatefulWidget {
@@ -319,6 +320,7 @@ class _TeacherSpecialRemarksViewState extends State<TeacherSpecialRemarksView> {
             if (i > 0) const SizedBox(height: 10),
             _StudentRemarkRow(
               student: _students[i],
+              session: widget.session,
               controller: _controllers[_students[i].id]!,
               enabled: _savingStudentId == null && !_loading,
               saving: _savingStudentId == _students[i].id,
@@ -408,6 +410,7 @@ class _DateField extends StatelessWidget {
 class _StudentRemarkRow extends StatelessWidget {
   const _StudentRemarkRow({
     required this.student,
+    required this.session,
     required this.controller,
     required this.enabled,
     required this.saving,
@@ -416,6 +419,7 @@ class _StudentRemarkRow extends StatelessWidget {
   });
 
   final TeacherSpecialRemarkStudent student;
+  final AuthSession session;
   final TextEditingController controller;
   final bool enabled;
   final bool saving;
@@ -449,10 +453,11 @@ class _StudentRemarkRow extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                student.title,
+              StudentNameLink(
+                name: student.title,
+                session: session,
+                studentId: student.id,
                 style: const TextStyle(
-                  color: AppColors.text,
                   fontWeight: FontWeight.w800,
                   fontSize: 15,
                 ),

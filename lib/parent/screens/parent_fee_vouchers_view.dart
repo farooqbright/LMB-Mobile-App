@@ -6,6 +6,7 @@ import '../../models/auth_session.dart';
 import '../controllers/parent_fee_voucher_controller.dart';
 import '../models/parent_fee_vouchers.dart';
 import '../services/parent_fee_voucher_service.dart';
+import '../../views/students/student_name_link.dart';
 import '../../views/widgets/pull_to_refresh.dart';
 import '../widgets/parent_load_more.dart';
 
@@ -108,6 +109,13 @@ class _ParentFeeVouchersViewState extends State<ParentFeeVouchersView> {
                       ? AppStrings.feeVouchers
                       : studentName,
                   subtitle: subtitle,
+                  onNameTap: studentName == null || studentName.isEmpty
+                      ? null
+                      : () => openStudentProfile(
+                            context,
+                            session: widget.session,
+                            studentId: widget.session.selectedStudentId ?? 0,
+                          ),
                 ),
                 const SizedBox(height: 12),
                 _TabGrid(
@@ -136,10 +144,12 @@ class _StudentHeader extends StatelessWidget {
   const _StudentHeader({
     required this.name,
     required this.subtitle,
+    this.onNameTap,
   });
 
   final String name;
   final String subtitle;
+  final VoidCallback? onNameTap;
 
   @override
   Widget build(BuildContext context) {
@@ -154,12 +164,17 @@ class _StudentHeader extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            name,
-            style: const TextStyle(
-              color: AppColors.text,
-              fontWeight: FontWeight.w800,
-              fontSize: 18,
+          InkWell(
+            onTap: onNameTap,
+            child: Text(
+              name,
+              style: TextStyle(
+                color: onNameTap == null ? AppColors.text : AppColors.navy,
+                fontWeight: FontWeight.w800,
+                fontSize: 18,
+                decoration: onNameTap == null ? null : TextDecoration.underline,
+                decorationColor: AppColors.navy,
+              ),
             ),
           ),
           if (subtitle.isNotEmpty) ...[

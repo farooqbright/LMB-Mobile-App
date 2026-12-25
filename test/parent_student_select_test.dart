@@ -205,7 +205,7 @@ void main() {
       ),
     );
 
-    await tester.tap(find.text('Ahmed Ali'));
+    await tester.tap(find.textContaining('Class 5 - A'));
     await tester.pumpAndSettle();
 
     expect(find.byType(ParentDashboardView), findsOneWidget);

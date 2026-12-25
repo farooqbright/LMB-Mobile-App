@@ -10,6 +10,7 @@ import '../models/parent_exam_documents.dart';
 import '../services/parent_exam_document_service.dart';
 import '../services/parent_pdf_opener.dart';
 import '../widgets/parent_download_button.dart';
+import '../../views/students/student_name_link.dart';
 
 class ParentResultCardView extends StatefulWidget {
   const ParentResultCardView({
@@ -206,6 +207,11 @@ class _ParentResultCardViewState extends State<ParentResultCardView> {
               child: _ResultPaper(
                 detail: detail,
                 photoUrl: _resolvedPhotoUrl(detail),
+                onNameTap: () => openStudentProfile(
+                  context,
+                  session: widget.session,
+                  studentId: widget.session.selectedStudentId ?? 0,
+                ),
               ),
             ),
           );
@@ -224,10 +230,11 @@ class _ParentResultCardViewState extends State<ParentResultCardView> {
 }
 
 class _ResultPaper extends StatelessWidget {
-  const _ResultPaper({required this.detail, this.photoUrl});
+  const _ResultPaper({required this.detail, this.photoUrl, this.onNameTap});
 
   final ParentResultDetail detail;
   final String? photoUrl;
+  final VoidCallback? onNameTap;
 
   @override
   Widget build(BuildContext context) {
@@ -270,7 +277,7 @@ class _ResultPaper extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(child: _MetaRow(detail: detail)),
+              Expanded(child: _MetaRow(detail: detail, onNameTap: onNameTap)),
               const SizedBox(width: 12),
               _ResultStudentPhoto(
                 name: detail.studentName ?? '',
@@ -291,9 +298,10 @@ class _ResultPaper extends StatelessWidget {
 }
 
 class _MetaRow extends StatelessWidget {
-  const _MetaRow({required this.detail});
+  const _MetaRow({required this.detail, this.onNameTap});
 
   final ParentResultDetail detail;
+  final VoidCallback? onNameTap;
 
   @override
   Widget build(BuildContext context) {
@@ -307,6 +315,7 @@ class _MetaRow extends StatelessWidget {
                 value: (detail.studentName ?? '').trim().isEmpty
                     ? '—'
                     : detail.studentName!.trim(),
+                onTap: (detail.studentName ?? '').trim().isEmpty ? null : onNameTap,
               ),
             ),
             Expanded(
@@ -395,14 +404,15 @@ class _ResultStudentPhoto extends StatelessWidget {
 }
 
 class _MetaItem extends StatelessWidget {
-  const _MetaItem({required this.label, required this.value});
+  const _MetaItem({required this.label, required this.value, this.onTap});
 
   final String label;
   final String value;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Text.rich(
+    final text = Text.rich(
       TextSpan(
         text: '$label  ',
         style: const TextStyle(
@@ -413,14 +423,18 @@ class _MetaItem extends StatelessWidget {
         children: [
           TextSpan(
             text: value,
-            style: const TextStyle(
-              color: AppColors.text,
+            style: TextStyle(
+              color: onTap == null ? AppColors.text : AppColors.navy,
               fontWeight: FontWeight.w700,
+              decoration: onTap == null ? null : TextDecoration.underline,
+              decorationColor: AppColors.navy,
             ),
           ),
         ],
       ),
     );
+    if (onTap == null) return text;
+    return InkWell(onTap: onTap, child: text);
   }
 }
 

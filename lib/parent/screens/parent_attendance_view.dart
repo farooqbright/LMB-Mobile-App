@@ -4,6 +4,7 @@ import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_strings.dart';
 import '../../models/auth_session.dart';
 import '../../models/teacher_attendance.dart';
+import '../../views/students/student_name_link.dart';
 import '../../views/widgets/pull_to_refresh.dart';
 import '../controllers/parent_attendance_controller.dart';
 import '../models/parent_attendance.dart';
@@ -124,6 +125,13 @@ class _ParentAttendanceViewState extends State<ParentAttendanceView> {
                       : studentName,
                   classLabel: classLabel,
                   branchName: branchName,
+                  onNameTap: studentName == null || studentName.isEmpty
+                      ? null
+                      : () => openStudentProfile(
+                            context,
+                            session: widget.session,
+                            studentId: widget.session.selectedStudentId ?? 0,
+                          ),
                 ),
                 const SizedBox(height: 12),
                 _TodayStatusCard(summary: data.summary),
@@ -166,11 +174,13 @@ class _StudentHeader extends StatelessWidget {
     required this.name,
     required this.classLabel,
     required this.branchName,
+    this.onNameTap,
   });
 
   final String name;
   final String classLabel;
   final String branchName;
+  final VoidCallback? onNameTap;
 
   @override
   Widget build(BuildContext context) {
@@ -190,12 +200,17 @@ class _StudentHeader extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            name,
-            style: const TextStyle(
-              color: AppColors.text,
-              fontWeight: FontWeight.w800,
-              fontSize: 18,
+          InkWell(
+            onTap: onNameTap,
+            child: Text(
+              name,
+              style: TextStyle(
+                color: onNameTap == null ? AppColors.text : AppColors.navy,
+                fontWeight: FontWeight.w800,
+                fontSize: 18,
+                decoration: onNameTap == null ? null : TextDecoration.underline,
+                decorationColor: AppColors.navy,
+              ),
             ),
           ),
           if (subtitle.isNotEmpty) ...[

@@ -3,10 +3,15 @@ import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
 
 class DashboardDetail {
-  const DashboardDetail({required this.label, required this.value});
+  const DashboardDetail({
+    required this.label,
+    required this.value,
+    this.onTap,
+  });
 
   final String label;
   final String value;
+  final VoidCallback? onTap;
 }
 
 class DashboardDetailRow extends StatelessWidget {
@@ -27,14 +32,28 @@ class DashboardDetailRow extends StatelessWidget {
           ),
         ),
         Expanded(
-          child: Text(
-            detail.value,
-            style: const TextStyle(
-              color: AppColors.text,
-              fontWeight: FontWeight.w600,
-              fontSize: 14,
-            ),
-          ),
+          child: detail.onTap == null
+              ? Text(
+                  detail.value,
+                  style: const TextStyle(
+                    color: AppColors.text,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14,
+                  ),
+                )
+              : InkWell(
+                  onTap: detail.onTap,
+                  child: Text(
+                    detail.value,
+                    style: TextStyle(
+                      color: AppColors.navy,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14,
+                      decoration: TextDecoration.underline,
+                      decorationColor: AppColors.navy,
+                    ),
+                  ),
+                ),
         ),
       ],
     );

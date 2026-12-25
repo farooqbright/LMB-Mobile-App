@@ -21,6 +21,7 @@ class NotificationRouter {
   static const kindAnnouncement = 'announcement';
   static const kindSalaryPaid = 'salary_paid';
   static const kindAttendance = 'attendance';
+  static const kindDailyDiary = 'daily_diary';
 
   GlobalKey<NavigatorState>? navigatorKey;
 
@@ -94,6 +95,11 @@ class NotificationRouter {
         AppRoutes.parentAttendance,
         arguments: opened,
       );
+    } else if (isDailyDiary(data)) {
+      nav.pushNamed(
+        AppRoutes.parentDailyDiary,
+        arguments: opened,
+      );
     } else if (!isAnnouncement(data) && !isFeeCollection(data)) {
       nav.pushNamed(
         AppRoutes.parentSpecialRemarks,
@@ -107,6 +113,7 @@ class NotificationRouter {
     if (!_isSupported(data)) return null;
     if (isFeeCollection(data)) return AppRoutes.parentFeeVouchers;
     if (isAttendance(data)) return AppRoutes.parentAttendance;
+    if (isDailyDiary(data)) return AppRoutes.parentDailyDiary;
     if (isSalaryPaid(data) || _isTeacherAnnouncement(data)) {
       return AppRoutes.teacherDashboard;
     }
@@ -131,6 +138,10 @@ class NotificationRouter {
 
   static bool isAttendance(Map<String, dynamic> data) {
     return '${data['kind'] ?? ''}'.trim() == kindAttendance;
+  }
+
+  static bool isDailyDiary(Map<String, dynamic> data) {
+    return '${data['kind'] ?? ''}'.trim() == kindDailyDiary;
   }
 
   static bool isTeacherDashboardPush(Map<String, dynamic> data) {
@@ -206,7 +217,8 @@ class NotificationRouter {
         isFeeCollection(data) ||
         isAnnouncement(data) ||
         isSalaryPaid(data) ||
-        isAttendance(data);
+        isAttendance(data) ||
+        isDailyDiary(data);
   }
 
   Future<void> _storePending(Map<String, dynamic> data) async {

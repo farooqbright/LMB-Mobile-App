@@ -6,6 +6,7 @@ import '../../core/network/api_exception.dart';
 import '../../models/auth_session.dart';
 import '../../models/teacher_class_attendance.dart';
 import '../../services/teacher_class_attendance_service.dart';
+import '../students/student_name_link.dart';
 import '../widgets/pull_to_refresh.dart';
 
 class TeacherClassAttendanceMarkView extends StatefulWidget {
@@ -337,6 +338,7 @@ class _TeacherClassAttendanceMarkViewState extends State<TeacherClassAttendanceM
             _StudentCard(
               index: i + 1,
               student: _students[i],
+              session: widget.session,
               statuses: statuses,
               enabled: (data?.canMark ?? true) && !_saving,
               onStatus: (status) => _setStatus(_students[i], status),
@@ -443,6 +445,7 @@ class _StudentCard extends StatelessWidget {
   const _StudentCard({
     required this.index,
     required this.student,
+    required this.session,
     required this.statuses,
     required this.enabled,
     required this.onStatus,
@@ -450,6 +453,7 @@ class _StudentCard extends StatelessWidget {
 
   final int index;
   final ClassAttendanceStudent student;
+  final AuthSession session;
   final List<ClassAttendanceStatusOption> statuses;
   final bool enabled;
   final ValueChanged<String> onStatus;
@@ -489,13 +493,11 @@ class _StudentCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      '$index. ${student.displayName}',
-                      style: const TextStyle(
-                        color: AppColors.text,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                      ),
+                    StudentNameLink(
+                      name: student.displayName,
+                      prefix: '$index. ',
+                      session: session,
+                      studentId: student.id,
                     ),
                     const SizedBox(height: 2),
                     Text(

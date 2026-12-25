@@ -15,6 +15,7 @@ import '../school/school_info_view.dart';
 import '../widgets/pull_to_refresh.dart';
 import '../widgets/school_logo.dart';
 import '../widgets/user_avatar.dart';
+import '../students/student_name_link.dart';
 import 'dashboard_detail.dart';
 import 'quick_access_card.dart';
 
@@ -463,16 +464,40 @@ class _DashboardDrawer extends StatelessWidget {
                 else
                   UserAvatar(session: session, size: 128),
                 const SizedBox(height: 16),
-                Text(
-                  title,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 22,
-                    fontWeight: FontWeight.w800,
-                    height: 1.2,
+                if (child == null)
+                  Text(
+                    title,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                      height: 1.2,
+                    ),
+                  )
+                else
+                  InkWell(
+                    onTap: () {
+                      Navigator.of(context).pop();
+                      openStudentProfile(
+                        context,
+                        session: session,
+                        studentId: child.studentId,
+                      );
+                    },
+                    child: Text(
+                      title,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 22,
+                        fontWeight: FontWeight.w800,
+                        height: 1.2,
+                        decoration: TextDecoration.underline,
+                        decorationColor: Colors.white,
+                      ),
+                    ),
                   ),
-                ),
                 if (subtitle.isNotEmpty) ...[
                   const SizedBox(height: 6),
                   Text(

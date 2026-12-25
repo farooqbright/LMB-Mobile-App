@@ -42,6 +42,7 @@ class ApiEndpoints {
       '/mobile/teachers/daily-diary/special-remarks';
   static const String teacherSpecialRemarksStore =
       '/mobile/teachers/daily-diary/special-remarks';
+  static const String teacherStudentProfile = '/mobile/teachers/students/profile';
   static const String teacherClassAttendanceClasses = '/mobile/teachers/class-attendance/classes';
   static const String teacherClassAttendanceMark = '/mobile/teachers/class-attendance/mark';
   static const String teacherClassAttendanceStore = '/mobile/teachers/class-attendance';
@@ -61,6 +62,7 @@ class ApiEndpoints {
   static const String teacherAssessmentDelete = '/mobile/teachers/assessments/delete';
   static const String teacherAssessmentMarks = '/mobile/teachers/assessments/marks';
   static const String teacherAssessmentMarksStore = '/mobile/teachers/assessments/marks';
+  static const String parentStudentProfile = '/mobile/parents/students/profile';
   static const String parentStudentAttendance = '/mobile/parents/students/attendance';
   static const String parentAnnouncements = '/mobile/parents/announcements';
   static const String parentStudentDailyDiary = '/mobile/parents/students/daily-diary';

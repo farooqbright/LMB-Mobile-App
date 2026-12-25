@@ -92,6 +92,14 @@ void main() {
       NotificationRouter.isAttendance({'kind': 'attendance'}),
       isTrue,
     );
+    expect(
+      NotificationRouter.targetRoute({'kind': 'daily_diary'}),
+      AppRoutes.parentDailyDiary,
+    );
+    expect(
+      NotificationRouter.isDailyDiary({'kind': 'daily_diary'}),
+      isTrue,
+    );
   });
 
   test('announcement tap opens the parent dashboard once', () {

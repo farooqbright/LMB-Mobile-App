@@ -7,6 +7,7 @@ import '../../core/network/api_exception.dart';
 import '../../models/auth_session.dart';
 import '../../models/teacher_assessment.dart';
 import '../../services/teacher_assessment_service.dart';
+import '../students/student_name_link.dart';
 import '../widgets/pull_to_refresh.dart';
 
 class TeacherTestsHwMarksView extends StatefulWidget {
@@ -278,6 +279,7 @@ class _TeacherTestsHwMarksViewState extends State<TeacherTestsHwMarksView> {
           _StudentCard(
             index: i + 1,
             student: students[i],
+            session: widget.session,
             controller: _marks[students[i].id],
             isAbsent: _absent[students[i].id] == true,
             enabled: !_saving,
@@ -295,6 +297,7 @@ class _StudentCard extends StatelessWidget {
   const _StudentCard({
     required this.index,
     required this.student,
+    required this.session,
     required this.controller,
     required this.isAbsent,
     required this.enabled,
@@ -303,6 +306,7 @@ class _StudentCard extends StatelessWidget {
 
   final int index;
   final AssessmentStudent student;
+  final AuthSession session;
   final TextEditingController? controller;
   final bool isAbsent;
   final bool enabled;
@@ -336,13 +340,11 @@ class _StudentCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  '$index. ${student.displayName}',
-                  style: const TextStyle(
-                    color: AppColors.text,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                  ),
+                StudentNameLink(
+                  name: student.displayName,
+                  prefix: '$index. ',
+                  session: session,
+                  studentId: student.id,
                 ),
                 if (student.displayRoll.isNotEmpty)
                   Text(
