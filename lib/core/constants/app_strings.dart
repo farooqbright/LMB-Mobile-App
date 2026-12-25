@@ -179,6 +179,10 @@ class AppStrings {
   static const String specialTaskNote = 'Completion note';
   static const String specialTaskComments = 'Comments';
   static const String specialTaskCommentHint = 'Write a comment';
+  static const String specialTaskReplyHint = 'Write a reply';
+  static const String specialTaskReply = 'Reply';
+  static const String specialTaskReplyingTo = 'Replying to';
+  static const String specialTaskCancelReply = 'Cancel reply';
   static const String specialTaskPost = 'Post';
   static const String specialTaskUpdateStatus = 'Update status';
   static const String specialRemarks = 'Special Remarks';

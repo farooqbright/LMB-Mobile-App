@@ -10,6 +10,7 @@ class ApiEndpoints {
   static const String deleteAccount = '/mobile/auth/account';
   static const String device = '/mobile/auth/device';
   static const String me = '/mobile/auth/me';
+  static const String mobileBroadcastAuth = '/mobile/broadcasting/auth';
   static const String teacherMyTimetable = '/mobile/teachers/my-timetable';
   static const String teacherAnnouncements = '/mobile/teachers/announcements';
   static const String teacherMyAttendance = '/mobile/teachers/my-attendance';

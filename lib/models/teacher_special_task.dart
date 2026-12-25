@@ -38,25 +38,85 @@ class SpecialTaskPerson {
   }
 }
 
+class SpecialTaskRealtimeConfig {
+  const SpecialTaskRealtimeConfig({
+    required this.key,
+    required this.host,
+    required this.port,
+    required this.scheme,
+    required this.channel,
+    this.event = 'special-task.comment',
+    this.tenantId = '',
+    this.taskId = 0,
+  });
+
+  final String key;
+  final String host;
+  final int port;
+  final String scheme;
+  final String channel;
+  final String event;
+  final String tenantId;
+  final int taskId;
+
+  bool get isReady =>
+      key.trim().isNotEmpty &&
+      host.trim().isNotEmpty &&
+      channel.trim().isNotEmpty &&
+      port > 0;
+
+  bool get useTls => scheme.toLowerCase() == 'https';
+
+  factory SpecialTaskRealtimeConfig.fromJson(Map<String, dynamic> json) {
+    return SpecialTaskRealtimeConfig(
+      key: json['key']?.toString() ?? '',
+      host: json['host']?.toString() ?? '',
+      port: int.tryParse('${json['port']}') ?? 0,
+      scheme: json['scheme']?.toString() ?? 'https',
+      channel: json['channel']?.toString() ?? '',
+      event: json['event']?.toString() ?? 'special-task.comment',
+      tenantId: json['tenant_id']?.toString() ?? '',
+      taskId: int.tryParse('${json['task_id']}') ?? 0,
+    );
+  }
+}
+
 class SpecialTaskComment {
   const SpecialTaskComment({
     required this.id,
     required this.body,
     required this.author,
+    this.parentId,
     this.createdAt,
     this.replies = const [],
   });
 
   final int id;
+  final int? parentId;
   final String body;
   final String author;
   final DateTime? createdAt;
   final List<SpecialTaskComment> replies;
 
+  SpecialTaskComment copyWith({
+    List<SpecialTaskComment>? replies,
+  }) {
+    return SpecialTaskComment(
+      id: id,
+      parentId: parentId,
+      body: body,
+      author: author,
+      createdAt: createdAt,
+      replies: replies ?? this.replies,
+    );
+  }
+
   factory SpecialTaskComment.fromJson(Map<String, dynamic> json) {
     final rawReplies = json['replies'];
+    final parentId = int.tryParse('${json['parent_id'] ?? ''}');
     return SpecialTaskComment(
       id: int.tryParse('${json['id']}') ?? 0,
+      parentId: parentId != null && parentId > 0 ? parentId : null,
       body: json['body']?.toString() ?? '',
       author: json['author']?.toString() ?? 'User',
       createdAt: DateTime.tryParse(json['created_at']?.toString() ?? ''),
@@ -90,6 +150,7 @@ class TeacherSpecialTask {
     this.completionNote,
     this.assignees = const [],
     this.comments = const [],
+    this.realtime,
   });
 
   final int id;
@@ -110,10 +171,63 @@ class TeacherSpecialTask {
   final String? completionNote;
   final List<SpecialTaskPerson> assignees;
   final List<SpecialTaskComment> comments;
+  final SpecialTaskRealtimeConfig? realtime;
+
+  bool containsComment(int commentId) {
+    for (final comment in comments) {
+      if (comment.id == commentId) return true;
+      if (comment.replies.any((reply) => reply.id == commentId)) return true;
+    }
+    return false;
+  }
+
+  TeacherSpecialTask copyWith({
+    List<SpecialTaskComment>? comments,
+    SpecialTaskRealtimeConfig? realtime,
+  }) {
+    return TeacherSpecialTask(
+      id: id,
+      title: title,
+      description: description,
+      dueDate: dueDate,
+      status: status,
+      statusLabel: statusLabel,
+      isOpen: isOpen,
+      isOverdue: isOverdue,
+      assigneeSummary: assigneeSummary,
+      teamLead: teamLead,
+      assignedBy: assignedBy,
+      assignedByMe: assignedByMe,
+      canUpdateStatus: canUpdateStatus,
+      canCancel: canCancel,
+      unreadComments: unreadComments,
+      completionNote: completionNote,
+      assignees: assignees,
+      comments: comments ?? this.comments,
+      realtime: realtime ?? this.realtime,
+    );
+  }
+
+  TeacherSpecialTask withIncomingComment(SpecialTaskComment incoming) {
+    if (incoming.id < 1 || containsComment(incoming.id)) return this;
+
+    if (incoming.parentId != null) {
+      var attached = false;
+      final next = comments.map((comment) {
+        if (comment.id != incoming.parentId) return comment;
+        attached = true;
+        return comment.copyWith(replies: [...comment.replies, incoming]);
+      }).toList(growable: false);
+      return attached ? copyWith(comments: next) : this;
+    }
+
+    return copyWith(comments: [...comments, incoming]);
+  }
 
   factory TeacherSpecialTask.fromJson(Map<String, dynamic> json) {
     final people = json['assignees'];
     final comments = json['comments'];
+    final realtime = json['realtime'];
     return TeacherSpecialTask(
       id: int.tryParse('${json['id']}') ?? 0,
       title: json['title']?.toString() ?? '',
@@ -143,6 +257,9 @@ class TeacherSpecialTask {
               .map((row) => SpecialTaskComment.fromJson(Map<String, dynamic>.from(row)))
               .toList(growable: false)
           : const [],
+      realtime: realtime is Map
+          ? SpecialTaskRealtimeConfig.fromJson(Map<String, dynamic>.from(realtime))
+          : null,
     );
   }
 }

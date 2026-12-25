@@ -5,6 +5,7 @@ import '../../core/constants/app_strings.dart';
 import '../../core/network/api_exception.dart';
 import '../../models/auth_session.dart';
 import '../../models/teacher_special_task.dart';
+import '../../services/special_task_comment_realtime.dart';
 import '../../services/teacher_special_task_service.dart';
 import '../widgets/pull_to_refresh.dart';
 import 'special_task_style.dart';
@@ -28,8 +29,12 @@ class TeacherSpecialTaskDetailView extends StatefulWidget {
 
 class _TeacherSpecialTaskDetailViewState extends State<TeacherSpecialTaskDetailView> {
   final _commentController = TextEditingController();
+  final _commentFocus = FocusNode();
   final _noteController = TextEditingController();
   TeacherSpecialTask? _task;
+  SpecialTaskComment? _replyTo;
+  int? _replyParentId;
+  final _realtime = SpecialTaskCommentRealtime();
   bool _loading = true;
   bool _saving = false;
   bool _changed = false;
@@ -50,9 +55,29 @@ class _TeacherSpecialTaskDetailViewState extends State<TeacherSpecialTaskDetailV
 
   @override
   void dispose() {
+    _realtime.disconnect();
     _commentController.dispose();
+    _commentFocus.dispose();
     _noteController.dispose();
     super.dispose();
+  }
+
+  Future<void> _listen(TeacherSpecialTask task) async {
+    final config = task.realtime;
+    if (config == null || !config.isReady) return;
+    await _realtime.connect(
+      session: widget.session,
+      config: config,
+      onComment: (comment) {
+        if (!mounted || _task == null) return;
+        final next = _task!.withIncomingComment(comment);
+        if (identical(next, _task)) return;
+        setState(() {
+          _task = next;
+          _changed = true;
+        });
+      },
+    );
   }
 
   Future<void> _load() async {
@@ -68,6 +93,7 @@ class _TeacherSpecialTaskDetailViewState extends State<TeacherSpecialTaskDetailV
         _status = task.status;
         _loading = false;
       });
+      await _listen(task);
     } on ApiException catch (error) {
       if (!mounted) return;
       setState(() {
@@ -94,7 +120,10 @@ class _TeacherSpecialTaskDetailViewState extends State<TeacherSpecialTaskDetailV
       );
       if (!mounted) return;
       setState(() {
-        _task = task;
+        _task = task.copyWith(
+          comments: task.comments.isEmpty ? (_task?.comments ?? task.comments) : task.comments,
+          realtime: task.realtime ?? _task?.realtime,
+        );
         _changed = true;
         _saving = false;
       });
@@ -108,6 +137,21 @@ class _TeacherSpecialTaskDetailViewState extends State<TeacherSpecialTaskDetailV
     }
   }
 
+  void _startReply(SpecialTaskComment comment, {required int parentId}) {
+    setState(() {
+      _replyTo = comment;
+      _replyParentId = parentId;
+    });
+    _commentFocus.requestFocus();
+  }
+
+  void _cancelReply() {
+    setState(() {
+      _replyTo = null;
+      _replyParentId = null;
+    });
+  }
+
   Future<void> _postComment() async {
     final body = _commentController.text.trim();
     if (body.isEmpty) return;
@@ -117,14 +161,18 @@ class _TeacherSpecialTaskDetailViewState extends State<TeacherSpecialTaskDetailV
         widget.session,
         taskId: widget.taskId,
         body: body,
+        parentId: _replyParentId,
       );
       if (!mounted) return;
       _commentController.clear();
       setState(() {
-        _task = task;
+        _task = task.copyWith(realtime: task.realtime ?? _task?.realtime);
+        _replyTo = null;
+        _replyParentId = null;
         _changed = true;
         _saving = false;
       });
+      await _listen(_task!);
     } on ApiException catch (error) {
       if (!mounted) return;
       setState(() => _saving = false);
@@ -229,7 +277,13 @@ class _TeacherSpecialTaskDetailViewState extends State<TeacherSpecialTaskDetailV
                                     for (final comment in task.comments)
                                       Padding(
                                         padding: const EdgeInsets.only(bottom: 10),
-                                        child: _CommentBubble(comment: comment),
+                                        child: _CommentBubble(
+                                          comment: comment,
+                                          onReply: (target) => _startReply(
+                                            target,
+                                            parentId: comment.id,
+                                          ),
+                                        ),
                                       ),
                                 ],
                               ),
@@ -237,7 +291,10 @@ class _TeacherSpecialTaskDetailViewState extends State<TeacherSpecialTaskDetailV
                           ),
                           _CommentComposer(
                             controller: _commentController,
+                            focusNode: _commentFocus,
                             enabled: !_saving,
+                            replyTo: _replyTo,
+                            onCancelReply: _cancelReply,
                             onSend: _postComment,
                           ),
                         ],
@@ -542,9 +599,14 @@ class _StatusChoice extends StatelessWidget {
 }
 
 class _CommentBubble extends StatelessWidget {
-  const _CommentBubble({required this.comment, this.nested = false});
+  const _CommentBubble({
+    required this.comment,
+    required this.onReply,
+    this.nested = false,
+  });
 
   final SpecialTaskComment comment;
+  final ValueChanged<SpecialTaskComment> onReply;
   final bool nested;
 
   @override
@@ -552,6 +614,7 @@ class _CommentBubble extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.only(left: nested ? 28 : 0),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -559,38 +622,69 @@ class _CommentBubble extends StatelessWidget {
               _Initial(name: comment.author),
               const SizedBox(width: 10),
               Expanded(
-                child: Container(
-                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
+                child: Material(
+                  color: Colors.white,
+                  borderRadius: const BorderRadius.only(
+                    topRight: Radius.circular(16),
+                    bottomLeft: Radius.circular(16),
+                    bottomRight: Radius.circular(16),
+                  ),
+                  child: InkWell(
+                    onLongPress: () => onReply(comment),
                     borderRadius: const BorderRadius.only(
                       topRight: Radius.circular(16),
                       bottomLeft: Radius.circular(16),
                       bottomRight: Radius.circular(16),
                     ),
-                    border: Border.all(color: AppColors.border),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
+                    child: Container(
+                      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                      decoration: BoxDecoration(
+                        borderRadius: const BorderRadius.only(
+                          topRight: Radius.circular(16),
+                          bottomLeft: Radius.circular(16),
+                          bottomRight: Radius.circular(16),
+                        ),
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Expanded(
-                            child: Text(
-                              comment.author,
-                              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  comment.author,
+                                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
+                                ),
+                              ),
+                              if (comment.createdAt != null)
+                                Text(
+                                  specialTaskDateLabel(comment.createdAt!.toIso8601String()),
+                                  style: const TextStyle(color: AppColors.muted, fontSize: 11),
+                                ),
+                            ],
+                          ),
+                          const SizedBox(height: 4),
+                          Text(comment.body, style: const TextStyle(height: 1.35)),
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: TextButton(
+                              onPressed: () => onReply(comment),
+                              style: TextButton.styleFrom(
+                                foregroundColor: AppColors.navy,
+                                padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 4),
+                                minimumSize: Size.zero,
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              ),
+                              child: const Text(
+                                AppStrings.specialTaskReply,
+                                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
+                              ),
                             ),
                           ),
-                          if (comment.createdAt != null)
-                            Text(
-                              specialTaskDateLabel(comment.createdAt!.toIso8601String()),
-                              style: const TextStyle(color: AppColors.muted, fontSize: 11),
-                            ),
                         ],
                       ),
-                      const SizedBox(height: 4),
-                      Text(comment.body, style: const TextStyle(height: 1.35)),
-                    ],
+                    ),
                   ),
                 ),
               ),
@@ -598,7 +692,7 @@ class _CommentBubble extends StatelessWidget {
           ),
           for (final reply in comment.replies) ...[
             const SizedBox(height: 8),
-            _CommentBubble(comment: reply, nested: true),
+            _CommentBubble(comment: reply, nested: true, onReply: onReply),
           ],
         ],
       ),
@@ -609,16 +703,23 @@ class _CommentBubble extends StatelessWidget {
 class _CommentComposer extends StatelessWidget {
   const _CommentComposer({
     required this.controller,
+    required this.focusNode,
     required this.enabled,
     required this.onSend,
+    required this.onCancelReply,
+    this.replyTo,
   });
 
   final TextEditingController controller;
+  final FocusNode focusNode;
   final bool enabled;
   final VoidCallback onSend;
+  final VoidCallback onCancelReply;
+  final SpecialTaskComment? replyTo;
 
   @override
   Widget build(BuildContext context) {
+    final reply = replyTo;
     return Material(
       color: Colors.white,
       elevation: 8,
@@ -626,19 +727,83 @@ class _CommentComposer extends StatelessWidget {
         top: false,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
-          child: Row(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (reply != null) ...[
+                Container(
+                  width: double.infinity,
+                  margin: const EdgeInsets.only(bottom: 8, right: 4),
+                  decoration: BoxDecoration(
+                    color: AppColors.highlightSoft,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: IntrinsicHeight(
+                    child: Row(
+                      children: [
+                        Container(width: 4, color: AppColors.navy),
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        '${AppStrings.specialTaskReplyingTo} ${reply.author}',
+                                        style: TextStyle(
+                                          color: AppColors.navy,
+                                          fontWeight: FontWeight.w800,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        reply.body,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          color: AppColors.text,
+                                          fontSize: 13,
+                                          height: 1.3,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                IconButton(
+                                  onPressed: enabled ? onCancelReply : null,
+                                  tooltip: AppStrings.specialTaskCancelReply,
+                                  icon: const Icon(Icons.close_rounded, size: 20),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+              Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Expanded(
                 child: TextField(
                   controller: controller,
+                  focusNode: focusNode,
                   enabled: enabled,
                   minLines: 1,
                   maxLines: 4,
                   textInputAction: TextInputAction.send,
                   onSubmitted: enabled ? (_) => onSend() : null,
                   decoration: InputDecoration(
-                    hintText: AppStrings.specialTaskCommentHint,
+                    hintText: reply == null
+                        ? AppStrings.specialTaskCommentHint
+                        : AppStrings.specialTaskReplyHint,
                     filled: true,
                     fillColor: AppColors.background,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -661,8 +826,10 @@ class _CommentComposer extends StatelessWidget {
                   foregroundColor: Colors.white,
                   disabledBackgroundColor: AppColors.border,
                 ),
-                tooltip: AppStrings.specialTaskPost,
+                tooltip: reply == null ? AppStrings.specialTaskPost : AppStrings.specialTaskReply,
                 icon: const Icon(Icons.send_rounded),
+              ),
+            ],
               ),
             ],
           ),
