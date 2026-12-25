@@ -360,10 +360,13 @@ class ParentResultDetail {
     this.totalObtained,
     this.totalMax,
     this.subjectsCount = 0,
+    this.testsCount = 0,
     this.markedCount = 0,
     this.usesGrading = false,
     this.usesPassing = false,
+    this.gradeRemarks,
     this.testHeaders = const [],
+    this.testTotals = const [],
     this.maxTests = 0,
     this.rows = const [],
     this.subjectGroups = const [],
@@ -389,10 +392,13 @@ class ParentResultDetail {
   final double? totalObtained;
   final double? totalMax;
   final int subjectsCount;
+  final int testsCount;
   final int markedCount;
   final bool usesGrading;
   final bool usesPassing;
+  final String? gradeRemarks;
   final List<String> testHeaders;
+  final List<ParentResultTestTotal> testTotals;
   final int maxTests;
   final List<ParentResultSubjectRow> rows;
   final List<ParentResultSubjectGroup> subjectGroups;
@@ -436,6 +442,23 @@ class ParentResultDetail {
     return formatResultMarks(totalMax, decimals: 0);
   }
 
+  String get phaseTotalMarksLabel {
+    if (totalObtained == null) return '—';
+    final obtained = formatResultMarks(totalObtained);
+    final max = totalMax == null ? '—' : formatResultMarks(totalMax, decimals: 0);
+    return '$obtained / $max';
+  }
+
+  String get gradeRemarksLabel {
+    final value = (gradeRemarks ?? '').trim();
+    return value.isEmpty ? '—' : value;
+  }
+
+  String testTotalLabel(int index) {
+    if (index < 0 || index >= testTotals.length) return '—';
+    return testTotals[index].displayScore;
+  }
+
   factory ParentResultDetail.fromJson(Map<String, dynamic> json) {
     final headers = [
       for (final header in (json['test_headers'] is List
@@ -464,10 +487,13 @@ class ParentResultDetail {
       totalObtained: _asDouble(json['total_obtained']),
       totalMax: _asDouble(json['total_max']),
       subjectsCount: _asInt(json['subjects_count']) ?? 0,
+      testsCount: _asInt(json['tests_count']) ?? 0,
       markedCount: _asInt(json['marked_count']) ?? 0,
       usesGrading: json['uses_grading'] == true,
       usesPassing: json['uses_passing'] == true,
+      gradeRemarks: _asString(json['grade_remarks']),
       testHeaders: headers,
+      testTotals: _asObjectList(json['test_totals'], ParentResultTestTotal.fromJson),
       maxTests: _asInt(json['max_tests']) ?? headers.length,
       rows: _asObjectList(json['rows'], ParentResultSubjectRow.fromJson),
       subjectGroups:
@@ -574,6 +600,35 @@ class ParentResultSubjectGroup {
       grade: _asString(json['grade']),
       passed: json['passed'] is bool ? json['passed'] as bool : null,
       tests: _asObjectList(json['tests'], ParentResultTestMark.fromJson),
+    );
+  }
+}
+
+class ParentResultTestTotal {
+  const ParentResultTestTotal({
+    this.obtained,
+    this.total,
+    this.scoreLabel,
+  });
+
+  final double? obtained;
+  final double? total;
+  final String? scoreLabel;
+
+  String get displayScore {
+    final label = (scoreLabel ?? '').trim();
+    if (label.isNotEmpty) return label;
+    if (obtained == null) return '—';
+    final marks = formatResultMarks(obtained);
+    if (total == null) return marks;
+    return '$marks / ${formatResultMarks(total, decimals: 0)}';
+  }
+
+  factory ParentResultTestTotal.fromJson(Map<String, dynamic> json) {
+    return ParentResultTestTotal(
+      obtained: _asDouble(json['obtained']),
+      total: _asDouble(json['total']),
+      scoreLabel: _asString(json['score_label']),
     );
   }
 }

@@ -289,6 +289,10 @@ class _ResultPaper extends StatelessWidget {
           _StatsRow(detail: detail),
           const SizedBox(height: 12),
           _MarksTable(detail: detail),
+          if (detail.isPhase && detail.usesGrading) ...[
+            const SizedBox(height: 10),
+            _GradeRemarks(value: detail.gradeRemarksLabel),
+          ],
           const SizedBox(height: 22),
           const _Signatures(),
         ],
@@ -446,12 +450,16 @@ class _StatsRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = <_StatBox>[
-      if (detail.isPhase)
+      if (detail.isPhase) ...[
         _StatBox(
           label: AppStrings.resultSubjects,
           value: '${detail.subjectsCount}',
-        )
-      else ...[
+        ),
+        _StatBox(
+          label: AppStrings.resultTests,
+          value: '${detail.testsCount}',
+        ),
+      ] else ...[
         _StatBox(
           label: AppStrings.resultObtained,
           value: detail.obtainedStatLabel,
@@ -461,10 +469,6 @@ class _StatsRow extends StatelessWidget {
           value: detail.totalStatLabel,
         ),
       ],
-      _StatBox(
-        label: AppStrings.resultPercentage,
-        value: detail.percentageLabel,
-      ),
       if (detail.usesGrading)
         _StatBox(
           label: AppStrings.resultGrade,
@@ -477,12 +481,24 @@ class _StatsRow extends StatelessWidget {
           label: AppStrings.resultResult,
           value: detail.resultLabel,
         ),
+      if (detail.isPhase)
+        _StatBox(
+          label: AppStrings.resultTotalMarks,
+          value: detail.phaseTotalMarksLabel,
+        ),
       _StatBox(
-        label: AppStrings.resultPosition,
-        value: (detail.position ?? '').trim().isEmpty
-            ? '—'
-            : detail.position!.trim(),
+        label: detail.isPhase
+            ? AppStrings.resultTotalPercentage
+            : AppStrings.resultPercentage,
+        value: detail.percentageLabel,
       ),
+      if (!detail.isPhase)
+        _StatBox(
+          label: AppStrings.resultPosition,
+          value: (detail.position ?? '').trim().isEmpty
+              ? '—'
+              : detail.position!.trim(),
+        ),
     ];
 
     return Row(
@@ -592,17 +608,29 @@ class _MarksTable extends StatelessWidget {
                     for (final header in headers) _HeaderCell(header),
                   ],
                 ),
-                for (final row in rows)
+                for (var r = 0; r < rows.length; r++)
                   TableRow(
+                    decoration: detail.isPhase &&
+                            r < detail.subjectGroups.length &&
+                            detail.subjectGroups[r].passed == false
+                        ? const BoxDecoration(color: Color(0xFFFEF2F2))
+                        : null,
                     children: [
-                      for (var i = 0; i < row.length; i++)
-                        _BodyCell(row[i], numeric: i != 1),
+                      for (var i = 0; i < rows[r].length; i++)
+                        _BodyCell(rows[r][i], numeric: i != 1),
                     ],
                   ),
                 if (detail.isPhase)
                   TableRow(
                     decoration: const BoxDecoration(color: Color(0xFFF8FAFF)),
-                    children: _footerCells(_phaseFooter(), headers.length),
+                    children: [
+                      for (var i = 0; i < _phaseFooter().length; i++)
+                        _BodyCell(
+                          _phaseFooter()[i],
+                          numeric: i != 1,
+                          bold: true,
+                        ),
+                    ],
                   )
                 else
                   TableRow(
@@ -697,9 +725,9 @@ class _MarksTable extends StatelessWidget {
 
   List<String> _phaseFooter() {
     return [
-      AppStrings.resultOverallAverage,
       '',
-      for (var i = 0; i < detail.maxTests; i++) '',
+      AppStrings.resultTotal,
+      for (var i = 0; i < detail.maxTests; i++) detail.testTotalLabel(i),
       detail.percentageLabel.replaceAll('%', ''),
       detail.usesGrading
           ? ((detail.grade ?? '').trim().isEmpty ? '—' : detail.grade!.trim())
@@ -775,6 +803,51 @@ class _BodyCell extends StatelessWidget {
           fontWeight: bold ? FontWeight.w800 : FontWeight.w600,
           fontSize: 12,
         ),
+      ),
+    );
+  }
+}
+
+class _GradeRemarks extends StatelessWidget {
+  const _GradeRemarks({required this.value});
+
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        border: Border.all(color: const Color(0xFF94A3B8)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 92,
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+            color: const Color(0xFFE8EEF6),
+            child: const Text(
+              AppStrings.resultRemarks,
+              style: TextStyle(
+                color: Color(0xFF0F2744),
+                fontWeight: FontWeight.w800,
+                fontSize: 11,
+              ),
+            ),
+          ),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+              child: Text(
+                value,
+                style: const TextStyle(
+                  color: AppColors.text,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 12,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

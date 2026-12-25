@@ -312,6 +312,10 @@ class AppStrings {
   static const String resultResult = 'Result';
   static const String resultPosition = 'Position';
   static const String resultSubjects = 'Subjects';
+  static const String resultTests = 'Tests';
+  static const String resultTotalMarks = 'Total Marks';
+  static const String resultTotalPercentage = 'Total Percentage';
+  static const String resultRemarks = 'Remarks';
   static const String classTeacherSign = 'Class Teacher';
   static const String examControllerSign = 'Exam Controller';
   static const String principalSign = 'Principal';

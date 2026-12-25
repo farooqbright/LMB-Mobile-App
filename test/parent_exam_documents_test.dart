@@ -284,10 +284,18 @@ Map<String, dynamic> _phaseResultDetailPayload() {
     'passed': true,
     'position': '2nd',
     'subjects_count': 1,
+    'tests_count': 2,
+    'total_obtained': 84,
+    'total_max': 100,
+    'grade_remarks': 'Excellent',
     'marked_count': 2,
     'uses_grading': true,
     'uses_passing': true,
     'test_headers': ['Test 1', 'Test 2'],
+    'test_totals': [
+      {'obtained': 42, 'total': 50, 'score_label': '42 / 50'},
+      {'obtained': 42, 'total': 50, 'score_label': '42 / 50'},
+    ],
     'max_tests': 2,
     'can_download_pdf': true,
     'rows': const [],
@@ -494,6 +502,10 @@ void main() {
     expect(phaseCard.testHeaders, ['Test 1', 'Test 2']);
     expect(phaseCard.subjectGroups.single.subject, 'Science');
     expect(phaseCard.subjectGroups.single.tests.first.displayScore, '42 / 50');
+    expect(phaseCard.testsCount, 2);
+    expect(phaseCard.phaseTotalMarksLabel, '84 / 100');
+    expect(phaseCard.testTotalLabel(0), '42 / 50');
+    expect(phaseCard.gradeRemarksLabel, 'Excellent');
   });
 
   test('fetches and downloads datesheet and result card PDFs', () async {
@@ -685,6 +697,11 @@ void main() {
     expect(find.text('Science'), findsOneWidget);
     expect(find.text('TEST 1'), findsOneWidget);
     expect(find.text('42 / 50'), findsWidgets);
+    expect(find.text('TESTS'), findsOneWidget);
+    expect(find.text('TOTAL MARKS'), findsOneWidget);
+    expect(find.text('84 / 100'), findsOneWidget);
+    expect(find.text('Total'), findsOneWidget);
+    expect(find.text('Excellent'), findsOneWidget);
     expect(fake.shownResultIds, [11]);
   });
 }
