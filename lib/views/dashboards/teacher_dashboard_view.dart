@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../../app/app.dart';
 import '../../app/routes.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_strings.dart';
@@ -11,8 +12,10 @@ import '../../models/teacher_attendance.dart';
 import '../../models/teacher_timetable.dart';
 import '../../services/announcement_service.dart';
 import '../../services/auth_service.dart';
+import '../../services/notification_router.dart';
 import '../../services/session_store.dart';
 import '../../services/teacher_attendance_service.dart';
+import '../../services/teacher_special_task_service.dart';
 import '../../services/teacher_timetable_service.dart';
 import '../../widgets/announcements_banner.dart';
 import 'dashboard_shell.dart';
@@ -70,12 +73,22 @@ const _teacherFeatureActions = [
   ),
 ];
 
-List<DashboardAction> _teacherActionsFor(AuthSession session) {
+List<DashboardAction> _teacherActionsFor(
+  AuthSession session, {
+  int unreadSpecialTasks = 0,
+}) {
   return [
     for (final action in _teacherFeatureActions)
       if (action.route != AppRoutes.teacherSalary ||
           session.showTeacherMonthlySalary)
-        action,
+        action.route == AppRoutes.teacherSpecialTasks && unreadSpecialTasks > 0
+            ? DashboardAction(
+                icon: action.icon,
+                label: action.label,
+                route: action.route,
+                badge: unreadSpecialTasks,
+              )
+            : action,
   ];
 }
 
@@ -86,6 +99,7 @@ class TeacherDashboardView extends StatefulWidget {
     this.attendanceService,
     this.timetableService,
     this.announcementService,
+    this.specialTaskService,
     this.authService,
     this.clock,
   });
@@ -94,6 +108,7 @@ class TeacherDashboardView extends StatefulWidget {
   final TeacherAttendanceService? attendanceService;
   final TeacherTimetableService? timetableService;
   final AnnouncementService? announcementService;
+  final TeacherSpecialTaskService? specialTaskService;
   final AuthService? authService;
   final DateTime Function()? clock;
 
@@ -106,11 +121,15 @@ class TeacherDashboardView extends StatefulWidget {
   @visibleForTesting
   static AnnouncementService? debugAnnouncementService;
 
+  @visibleForTesting
+  static TeacherSpecialTaskService? debugSpecialTaskService;
+
   @override
   State<TeacherDashboardView> createState() => _TeacherDashboardViewState();
 }
 
-class _TeacherDashboardViewState extends State<TeacherDashboardView> {
+class _TeacherDashboardViewState extends State<TeacherDashboardView>
+    with WidgetsBindingObserver, RouteAware {
   late AuthSession _session = widget.session;
   bool _attendanceLoading = true;
   bool _timetableLoading = true;
@@ -121,6 +140,7 @@ class _TeacherDashboardViewState extends State<TeacherDashboardView> {
   TeacherAttendanceSummary _summary = const TeacherAttendanceSummary();
   PeriodFocus? _periodFocus;
   List<SchoolAnnouncement> _announcements = const [];
+  int _unreadSpecialTasks = 0;
 
   TeacherAttendanceService get _attendance =>
       widget.attendanceService ??
@@ -137,6 +157,11 @@ class _TeacherDashboardViewState extends State<TeacherDashboardView> {
       TeacherDashboardView.debugAnnouncementService ??
       AnnouncementService();
 
+  TeacherSpecialTaskService get _specialTasks =>
+      widget.specialTaskService ??
+      TeacherDashboardView.debugSpecialTaskService ??
+      TeacherSpecialTaskService();
+
   AuthService get _auth => widget.authService ?? AuthService();
 
   DateTime get _now => (widget.clock ?? DateTime.now)();
@@ -144,7 +169,42 @@ class _TeacherDashboardViewState extends State<TeacherDashboardView> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    NotificationRouter.specialTaskUnreadTick.addListener(_onUnreadTick);
     _load();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route != null) {
+      LmsApp.routeObserver.subscribe(this, route);
+    }
+  }
+
+  @override
+  void dispose() {
+    LmsApp.routeObserver.unsubscribe(this);
+    NotificationRouter.specialTaskUnreadTick.removeListener(_onUnreadTick);
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didPopNext() {
+    _loadUnread();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _loadUnread();
+    }
+  }
+
+  void _onUnreadTick() {
+    _loadUnread();
   }
 
   Future<void> _refreshSession() async {
@@ -162,7 +222,17 @@ class _TeacherDashboardViewState extends State<TeacherDashboardView> {
       _loadAnnouncements(refresh: refresh),
       _loadAttendance(refresh: refresh),
       _loadTimetable(refresh: refresh),
+      _loadUnread(),
     ]);
+  }
+
+  Future<void> _loadUnread() async {
+    try {
+      final count = await _specialTasks.unreadCount(_session);
+      if (!mounted) return;
+      if (count == _unreadSpecialTasks) return;
+      setState(() => _unreadSpecialTasks = count);
+    } catch (_) {}
   }
 
   Future<void> _loadAnnouncements({bool refresh = false}) async {
@@ -289,12 +359,16 @@ class _TeacherDashboardViewState extends State<TeacherDashboardView> {
 
   @override
   Widget build(BuildContext context) {
-    final actions = _teacherActionsFor(_session);
+    final actions = _teacherActionsFor(
+      _session,
+      unreadSpecialTasks: _unreadSpecialTasks,
+    );
 
     return DashboardShell(
       session: _session,
       authService: widget.authService,
       onRefresh: () => _load(refresh: true),
+      onReturned: _loadUnread,
       homeContent: Column(
         children: [
           AnnouncementsBanner(

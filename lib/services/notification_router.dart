@@ -8,7 +8,9 @@ import '../models/auth_session.dart';
 import '../parent/models/parent_fee_vouchers.dart';
 import '../parent/screens/parent_fee_vouchers_view.dart';
 import '../views/salary/teacher_salary_view.dart';
+import '../views/special_tasks/teacher_special_task_detail_view.dart';
 import 'session_store.dart';
+import 'teacher_special_task_service.dart';
 
 class NotificationRouter {
   NotificationRouter._();
@@ -22,10 +24,19 @@ class NotificationRouter {
   static const kindSalaryPaid = 'salary_paid';
   static const kindAttendance = 'attendance';
   static const kindDailyDiary = 'daily_diary';
+  static const kindSpecialTaskComment = 'special_task_comment';
+
+  static final ValueNotifier<int> specialTaskUnreadTick = ValueNotifier<int>(0);
 
   GlobalKey<NavigatorState>? navigatorKey;
 
+  static void noteSpecialTaskComment(Map<String, dynamic> data) {
+    if (!isSpecialTaskComment(data)) return;
+    specialTaskUnreadTick.value++;
+  }
+
   Future<void> handleData(Map<String, dynamic> data) async {
+    noteSpecialTaskComment(data);
     if (targetRoute(data) == null) return;
     await _storePending(data);
     await openPending();
@@ -65,6 +76,24 @@ class NotificationRouter {
             builder: (_) => TeacherSalaryView(session: opened),
           ),
         );
+      } else if (isSpecialTaskComment(data)) {
+        nav.pushNamed(
+          AppRoutes.teacherSpecialTasks,
+          arguments: opened,
+        );
+        final taskId = int.tryParse('${data['task_id'] ?? ''}'.trim());
+        if (taskId != null && taskId > 0) {
+          nav.push(
+            MaterialPageRoute(
+              settings: const RouteSettings(name: AppRoutes.teacherSpecialTasks),
+              builder: (_) => TeacherSpecialTaskDetailView(
+                session: opened,
+                taskId: taskId,
+                service: TeacherSpecialTaskService(),
+              ),
+            ),
+          );
+        }
       }
       return true;
     }
@@ -114,7 +143,9 @@ class NotificationRouter {
     if (isFeeCollection(data)) return AppRoutes.parentFeeVouchers;
     if (isAttendance(data)) return AppRoutes.parentAttendance;
     if (isDailyDiary(data)) return AppRoutes.parentDailyDiary;
-    if (isSalaryPaid(data) || _isTeacherAnnouncement(data)) {
+    if (isSalaryPaid(data) ||
+        isSpecialTaskComment(data) ||
+        _isTeacherAnnouncement(data)) {
       return AppRoutes.teacherDashboard;
     }
     if (isAnnouncement(data)) {
@@ -144,8 +175,14 @@ class NotificationRouter {
     return '${data['kind'] ?? ''}'.trim() == kindDailyDiary;
   }
 
+  static bool isSpecialTaskComment(Map<String, dynamic> data) {
+    return '${data['kind'] ?? ''}'.trim() == kindSpecialTaskComment;
+  }
+
   static bool isTeacherDashboardPush(Map<String, dynamic> data) {
-    return isSalaryPaid(data) || _isTeacherAnnouncement(data);
+    return isSalaryPaid(data) ||
+        isSpecialTaskComment(data) ||
+        _isTeacherAnnouncement(data);
   }
 
   static bool _isTeacherAnnouncement(Map<String, dynamic> data) {
@@ -218,7 +255,8 @@ class NotificationRouter {
         isAnnouncement(data) ||
         isSalaryPaid(data) ||
         isAttendance(data) ||
-        isDailyDiary(data);
+        isDailyDiary(data) ||
+        isSpecialTaskComment(data);
   }
 
   Future<void> _storePending(Map<String, dynamic> data) async {

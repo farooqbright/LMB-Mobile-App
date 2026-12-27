@@ -176,4 +176,19 @@ void main() {
     expect(NotificationRouter.encodePayload(payload), isNot(contains('PKR')));
     expect(NotificationRouter.encodePayload(payload), isNot(contains('amount')));
   });
+
+  test('special task comment tap opens the teacher dashboard', () {
+    final payload = {
+      'kind': 'special_task_comment',
+      'route': 'teacher_special_tasks',
+      'audience': 'teachers',
+      'task_id': '18',
+      'branch_id': '2',
+      'reply': '1',
+    };
+
+    expect(NotificationRouter.targetRoute(payload), AppRoutes.teacherDashboard);
+    expect(NotificationRouter.isSpecialTaskComment(payload), isTrue);
+    expect(NotificationRouter.isTeacherDashboardPush(payload), isTrue);
+  });
 }

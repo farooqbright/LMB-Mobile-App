@@ -11,6 +11,7 @@ class LmsApp extends StatefulWidget {
   const LmsApp({super.key});
 
   static final navigatorKey = GlobalKey<NavigatorState>();
+  static final routeObserver = RouteObserver<ModalRoute<dynamic>>();
 
   @override
   State<LmsApp> createState() => _LmsAppState();
@@ -33,6 +34,7 @@ class _LmsAppState extends State<LmsApp> {
           title: AppStrings.appName,
           debugShowCheckedModeBanner: false,
           navigatorKey: LmsApp.navigatorKey,
+          navigatorObservers: [LmsApp.routeObserver],
           theme: AppTheme.light,
           initialRoute: AppRoutes.splash,
           routes: AppRoutes.routes,

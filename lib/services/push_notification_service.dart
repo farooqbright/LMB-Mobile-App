@@ -192,6 +192,10 @@ class PushNotificationService {
     final isSalary = kind == NotificationRouter.kindSalaryPaid;
     final isAttendance = kind == NotificationRouter.kindAttendance;
     final isDailyDiary = kind == NotificationRouter.kindDailyDiary;
+    final isSpecialTask = kind == NotificationRouter.kindSpecialTaskComment;
+    if (isSpecialTask) {
+      NotificationRouter.noteSpecialTaskComment(message.data);
+    }
     final payload = NotificationRouter.encodePayload({
       ...message.data,
       'kind': kind.isEmpty
@@ -212,7 +216,9 @@ class PushNotificationService {
                           ? 'Attendance'
                           : isDailyDiary
                               ? 'Daily Diary'
-                              : 'Special Remarks'),
+                              : isSpecialTask
+                                  ? 'Special task'
+                                  : 'Special Remarks'),
       body ?? '',
       const NotificationDetails(
         android: AndroidNotificationDetails(

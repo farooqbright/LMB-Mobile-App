@@ -45,6 +45,19 @@ class TeacherSpecialTaskService {
     return TeacherSpecialTaskList.fromJson(data);
   }
 
+  Future<int> unreadCount(AuthSession session) async {
+    final json = await _client.get(
+      ApiEndpoints.teacherSpecialTaskUnread,
+      token: session.token,
+      query: _query(session),
+    );
+    final data = json['data'];
+    if (data is! Map) return 0;
+    final value = data['unread_comments'];
+    if (value is int) return value;
+    return int.tryParse('$value') ?? 0;
+  }
+
   Future<TeacherSpecialTask> show(AuthSession session, int taskId) async {
     final json = await _client.get(
       ApiEndpoints.teacherSpecialTaskShow,

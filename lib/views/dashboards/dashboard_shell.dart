@@ -31,6 +31,7 @@ class DashboardShell extends StatefulWidget {
     this.details = const [],
     this.homeContent,
     this.onRefresh,
+    this.onReturned,
     this.authService,
   });
 
@@ -40,6 +41,7 @@ class DashboardShell extends StatefulWidget {
   final List<DashboardAction> homeActions;
   final Widget? homeContent;
   final Future<void> Function()? onRefresh;
+  final Future<void> Function()? onReturned;
   final AuthService? authService;
 
   @override
@@ -177,13 +179,14 @@ class _DashboardShellState extends State<DashboardShell>
     );
   }
 
-  void _onActionTap(DashboardAction action) {
+  Future<void> _onActionTap(DashboardAction action) async {
     if (action.route == AppRoutes.deleteAccount) {
       _deleteAccount();
       return;
     }
     if (action.route != null) {
-      Navigator.of(context).pushNamed(action.route!, arguments: widget.session);
+      await Navigator.of(context).pushNamed(action.route!, arguments: widget.session);
+      await widget.onReturned?.call();
       return;
     }
     _comingSoon(action.label);
@@ -530,6 +533,9 @@ class _DashboardDrawer extends StatelessWidget {
                         fontWeight: FontWeight.w700,
                       ),
                     ),
+                    trailing: action.badge > 0
+                        ? UnreadCountBadge(count: action.badge)
+                        : null,
                     onTap: () {
                       Navigator.of(context).pop();
                       onActionTap(action);

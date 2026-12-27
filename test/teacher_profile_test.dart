@@ -4,6 +4,8 @@ import 'package:lmssystem/app/routes.dart';
 import 'package:lmssystem/core/constants/app_strings.dart';
 import 'package:lmssystem/models/auth_session.dart';
 import 'package:lmssystem/services/device_registrar.dart';
+import 'package:lmssystem/services/teacher_special_task_service.dart';
+import 'package:lmssystem/views/dashboards/quick_access_card.dart';
 import 'package:lmssystem/views/dashboards/teacher_dashboard_view.dart';
 import 'package:lmssystem/views/profile/teacher_profile_view.dart';
 import 'package:lmssystem/views/school/school_info_view.dart';
@@ -176,9 +178,28 @@ void main() {
     expect(find.byType(SchoolInfoContent), findsOneWidget);
     expect(find.text(AppStrings.schoolInformation), findsOneWidget);
     expect(find.text('SLS'), findsWidgets);
+    expect(find.text('School'), findsOneWidget);
+    expect(find.text('Branch'), findsOneWidget);
     expect(find.text('Domain'), findsOneWidget);
     expect(find.text('sls.localhost'), findsOneWidget);
     expect(find.text('Main Campus'), findsOneWidget);
+
+    final labels = tester
+        .widgetList<Text>(find.descendant(
+          of: find.byType(SchoolInfoContent),
+          matching: find.byType(Text),
+        ))
+        .map((text) => text.data)
+        .whereType<String>()
+        .toList();
+    expect(
+      labels.indexOf('School'),
+      lessThan(labels.indexOf('Branch')),
+    );
+    expect(
+      labels.indexOf('Branch'),
+      lessThan(labels.indexOf('Domain')),
+    );
   });
 
   testWidgets('drawer Sign out asks to confirm before leaving', (tester) async {
@@ -229,4 +250,48 @@ void main() {
 
     expect(find.text('Signed out'), findsOneWidget);
   });
+
+  testWidgets('special tasks button shows unread comment count', (tester) async {
+    final session = _teacherSession();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        onGenerateRoute: AppRoutes.onGenerateRoute,
+        home: TeacherDashboardView(
+          session: session,
+          specialTaskService: _UnreadSpecialTasks(4),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppStrings.specialTasks), findsOneWidget);
+    expect(find.byType(UnreadCountBadge), findsOneWidget);
+    expect(find.text('4'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.menu_rounded));
+    await tester.pumpAndSettle();
+    final drawerScrollable = find.descendant(
+      of: find.byType(Drawer),
+      matching: find.byType(Scrollable),
+    );
+    await tester.scrollUntilVisible(
+      find.descendant(
+        of: find.byType(Drawer),
+        matching: find.text(AppStrings.specialTasks),
+      ),
+      80,
+      scrollable: drawerScrollable,
+    );
+    expect(find.byType(UnreadCountBadge), findsNWidgets(2));
+  });
+}
+
+class _UnreadSpecialTasks extends TeacherSpecialTaskService {
+  _UnreadSpecialTasks(this.count);
+
+  final int count;
+
+  @override
+  Future<int> unreadCount(AuthSession session) async => count;
 }

@@ -32,6 +32,8 @@ class ApiEndpoints {
   static const String teacherDailyDiaryClassStore =
       '/mobile/teachers/daily-diary/class';
   static const String teacherSpecialTasks = '/mobile/teachers/special-tasks';
+  static const String teacherSpecialTaskUnread =
+      '/mobile/teachers/special-tasks/unread';
   static const String teacherSpecialTaskShow = '/mobile/teachers/special-tasks/show';
   static const String teacherSpecialTaskAssignees =
       '/mobile/teachers/special-tasks/assignees';

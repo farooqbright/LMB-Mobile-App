@@ -23,18 +23,16 @@ class SchoolInfoContent extends StatelessWidget {
     final parentBranch = session.isParent
         ? session.selectedStudent?.branchName?.trim() ?? ''
         : '';
+    final branch = teacherBranch.isNotEmpty ? teacherBranch : parentBranch;
 
     final details = <DashboardDetail>[
       DashboardDetail(label: 'School', value: session.schoolName),
+      if (branch.isNotEmpty) DashboardDetail(label: 'Branch', value: branch),
       if (domain.isNotEmpty) DashboardDetail(label: 'Domain', value: domain),
       if (email.isNotEmpty) DashboardDetail(label: 'Email', value: email),
       if (phone.isNotEmpty) DashboardDetail(label: 'Phone', value: phone),
       if (address.isNotEmpty) DashboardDetail(label: 'Address', value: address),
       if (about.isNotEmpty) DashboardDetail(label: 'About', value: about),
-      if (teacherBranch.isNotEmpty)
-        DashboardDetail(label: 'Branch', value: teacherBranch),
-      if (parentBranch.isNotEmpty)
-        DashboardDetail(label: 'Branch', value: parentBranch),
     ];
 
     return ListView(
