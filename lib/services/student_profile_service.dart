@@ -17,28 +17,17 @@ class StudentProfileService {
     if (studentId < 1) {
       throw const ApiException('Student is missing.');
     }
-
-    final query = <String, String>{
-      'domain': domain,
-      'student_id': '$studentId',
-    };
-
-    final endpoint = session.isParent
-        ? ApiEndpoints.parentStudentProfile
-        : ApiEndpoints.teacherStudentProfile;
-
     if (!session.isParent) {
-      final branchId = session.activeBranchId;
-      if (branchId == null || branchId < 1) {
-        throw const ApiException('Select a branch to view this student.');
-      }
-      query['branch_id'] = '$branchId';
+      throw const ApiException('Student information is not available in the teacher app.');
     }
 
     final json = await _client.get(
-      endpoint,
+      ApiEndpoints.parentStudentProfile,
       token: session.token,
-      query: query,
+      query: {
+        'domain': domain,
+        'student_id': '$studentId',
+      },
     );
 
     final data = json['data'];

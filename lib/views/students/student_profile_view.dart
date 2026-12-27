@@ -43,6 +43,14 @@ class _StudentProfileViewState extends State<StudentProfileView> {
   }
 
   Future<void> _load({bool refresh = false}) async {
+    if (!widget.session.isParent) {
+      setState(() {
+        _loading = false;
+        _errorMessage = 'Student information is not available in the teacher app.';
+      });
+      return;
+    }
+
     if (!refresh) {
       setState(() {
         _loading = true;

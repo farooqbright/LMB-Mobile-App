@@ -9,7 +9,7 @@ void openStudentProfile(
   required AuthSession session,
   required int studentId,
 }) {
-  if (studentId < 1) return;
+  if (!session.isParent || studentId < 1) return;
   Navigator.of(context).push(
     MaterialPageRoute(
       builder: (_) => StudentProfileView(
@@ -40,6 +40,7 @@ class StudentNameLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final label = '$prefix$name';
+    final canOpen = session.isParent && studentId > 0;
     final textStyle = (style ??
             const TextStyle(
               color: AppColors.text,
@@ -52,7 +53,7 @@ class StudentNameLink extends StatelessWidget {
           decorationColor: AppColors.navy,
         );
 
-    if (studentId < 1) {
+    if (!canOpen) {
       return Text(label, style: style);
     }
 

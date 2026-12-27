@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:lmssystem/core/constants/app_strings.dart';
 import 'package:lmssystem/core/network/api_client.dart';
+import 'package:lmssystem/core/network/api_exception.dart';
 import 'package:lmssystem/models/auth_session.dart';
 import 'package:lmssystem/models/student_profile.dart';
 import 'package:lmssystem/models/teacher_class_attendance.dart';
@@ -182,27 +183,20 @@ void main() {
     expect(profile.displayName, 'Ahmed Ali');
   });
 
-  test('teacher profile request sends the active branch', () async {
-    http.Request? captured;
+  test('teacher profile request is blocked in the mobile app', () async {
+    var called = false;
     final client = MockClient((request) async {
-      captured = request;
-      return http.Response(
-        jsonEncode({
-          'status': 'success',
-          'data': _profilePayload(),
-        }),
-        200,
-        headers: {'content-type': 'application/json'},
-      );
+      called = true;
+      return http.Response('{}', 500);
     });
 
-    await StudentProfileService(
-      client: ApiClient(httpClient: client),
-    ).fetch(_teacherSession(), 21);
-
-    expect(captured!.url.path, '/api/mobile/teachers/students/profile');
-    expect(captured!.url.queryParameters['branch_id'], '1');
-    expect(captured!.url.queryParameters['student_id'], '21');
+    await expectLater(
+      StudentProfileService(
+        client: ApiClient(httpClient: client),
+      ).fetch(_teacherSession(), 21),
+      throwsA(isA<ApiException>()),
+    );
+    expect(called, isFalse);
   });
 
   testWidgets('shows the student profile details', (tester) async {
@@ -251,7 +245,7 @@ void main() {
     expect(fake.lastStudentId, 11);
   });
 
-  testWidgets('teacher can open a student profile from the class attendance name', (tester) async {
+  testWidgets('teacher cannot open a student profile from the class attendance name', (tester) async {
     final fake = _FakeProfileService(StudentProfile.fromJson({
       ..._profilePayload(),
       'id': 21,
@@ -280,12 +274,13 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    expect(find.text('1. Ali Khan'), findsOneWidget);
     await tester.tap(find.text('1. Ali Khan'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(StudentProfileView), findsOneWidget);
-    expect(find.text('Ali Khan'), findsWidgets);
-    expect(fake.lastStudentId, 21);
+    expect(find.byType(StudentProfileView), findsNothing);
+    expect(find.byType(TeacherClassAttendanceMarkView), findsOneWidget);
+    expect(fake.lastStudentId, isNull);
   });
 }
 
