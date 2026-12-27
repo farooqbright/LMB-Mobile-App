@@ -66,8 +66,14 @@ class AppStrings {
   static const String monthlySalary = 'Monthly Salary';
   static const String noSalarySlips = 'No approved or paid salary slips yet.';
   static const String markAttendance = 'Mark Attendance';
+  static const String markOffsite = 'Mark Offsite';
   static const String markingAttendance = 'Checking location…';
+  static const String markingOffsite = 'Marking offsite…';
   static const String markedToday = 'Marked today';
+  static const String offsiteRemarks = 'Reason / Remarks';
+  static const String offsiteRemarksHint = 'e.g. Training, outside duty';
+  static const String offsiteMarked = 'Offsite marked successfully.';
+  static const String offsiteMonth = 'Offsite';
   static const String schoolLocationNotSet =
       'School location is not set. Ask the branch admin to save Latitude, Longitude and Radius (meters) in Settings.';
   static const String locationPermissionRequired =

@@ -91,8 +91,10 @@ class TeacherAttendanceService {
 
   Future<TeacherAttendanceMarkResult> markAttendance(
     AuthSession session, {
-    required double latitude,
-    required double longitude,
+    double? latitude,
+    double? longitude,
+    String status = 'present',
+    String? remarks,
   }) async {
     final credentials = _credentials(session);
     final json = await _client.post(
@@ -101,8 +103,10 @@ class TeacherAttendanceService {
       body: {
         'domain': credentials['domain'],
         'branch_id': int.parse(credentials['branch_id']!),
-        'latitude': latitude,
-        'longitude': longitude,
+        'status': status,
+        if (latitude != null) 'latitude': latitude,
+        if (longitude != null) 'longitude': longitude,
+        if (remarks != null && remarks.trim().isNotEmpty) 'remarks': remarks.trim(),
       },
     );
 

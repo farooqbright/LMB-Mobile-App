@@ -183,4 +183,31 @@ class TeacherAttendanceController extends ChangeNotifier {
       notifyListeners();
     }
   }
+
+  Future<String> markOffsite({String? remarks}) async {
+    if (marking) {
+      throw const ApiException(AppStrings.markingOffsite);
+    }
+    if (alreadyMarkedToday) {
+      throw const ApiException(AppStrings.attendanceAlreadyMarked);
+    }
+
+    marking = true;
+    notifyListeners();
+
+    try {
+      final result = await _service.markAttendance(
+        session,
+        status: 'offsite',
+        remarks: remarks,
+      );
+      await load(refresh: true);
+      return (result.message ?? '').trim().isEmpty
+          ? AppStrings.offsiteMarked
+          : result.message!.trim();
+    } finally {
+      marking = false;
+      notifyListeners();
+    }
+  }
 }

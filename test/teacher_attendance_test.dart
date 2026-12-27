@@ -189,8 +189,10 @@ class _FakeAttendanceService extends TeacherAttendanceService {
   @override
   Future<TeacherAttendanceMarkResult> markAttendance(
     AuthSession session, {
-    required double latitude,
-    required double longitude,
+    double? latitude,
+    double? longitude,
+    String status = 'present',
+    String? remarks,
   }) async {
     throw const ApiException('Mark attendance is not configured in this test.');
   }
@@ -222,6 +224,8 @@ class _MarkingAttendanceService extends _FakeAttendanceService {
   Object? markError;
   var locationFetches = 0;
   Map<String, double>? lastMark;
+  String? lastStatus;
+  String? lastRemarks;
 
   @override
   Future<BranchGeoFence> fetchLocation(AuthSession session) async {
@@ -232,15 +236,26 @@ class _MarkingAttendanceService extends _FakeAttendanceService {
   @override
   Future<TeacherAttendanceMarkResult> markAttendance(
     AuthSession session, {
-    required double latitude,
-    required double longitude,
+    double? latitude,
+    double? longitude,
+    String status = 'present',
+    String? remarks,
   }) async {
-    lastMark = {'latitude': latitude, 'longitude': longitude};
+    lastStatus = status;
+    lastRemarks = remarks;
+    if (latitude != null && longitude != null) {
+      lastMark = {'latitude': latitude, 'longitude': longitude};
+    }
     if (markError != null) {
       throw markError!;
     }
     return markResult ??
-        const TeacherAttendanceMarkResult(message: 'Attendance marked successfully.');
+        TeacherAttendanceMarkResult(
+          message: status == 'offsite'
+              ? 'Offsite marked successfully.'
+              : 'Attendance marked successfully.',
+          status: status,
+        );
   }
 }
 
@@ -697,7 +712,7 @@ void main() {
 
     expect(location.calls, 1);
     expect(fake.lastMark, isNull);
-    expect(find.textContaining('outside the school radius'), findsOneWidget);
+    expect(find.textContaining('outside the school Building'), findsOneWidget);
   });
 
   testWidgets('marks attendance when the teacher is inside the school radius', (tester) async {
@@ -734,5 +749,79 @@ void main() {
     expect(fake.lastMark!['latitude'], 32.2387062);
     expect(fake.lastMark!['longitude'], 74.1637894);
     expect(find.text('Attendance marked successfully.'), findsOneWidget);
+  });
+
+  test('posts offsite without requiring coordinates', () async {
+    http.Request? captured;
+    final client = MockClient((request) async {
+      captured = request;
+      return http.Response(
+        jsonEncode({
+          'status': 'success',
+          'message': 'Offsite marked successfully.',
+          'data': {'status': 'offsite'},
+        }),
+        200,
+        headers: {'content-type': 'application/json'},
+      );
+    });
+
+    final result = await TeacherAttendanceService(
+      client: ApiClient(httpClient: client),
+    ).markAttendance(
+      _teacherSession(),
+      status: 'offsite',
+      remarks: 'Training',
+    );
+
+    expect(captured, isNotNull);
+    final body = jsonDecode(captured!.body) as Map<String, dynamic>;
+    expect(body['status'], 'offsite');
+    expect(body['remarks'], 'Training');
+    expect(body.containsKey('latitude'), isFalse);
+    expect(body.containsKey('longitude'), isFalse);
+    expect(result.message, 'Offsite marked successfully.');
+  });
+
+  testWidgets('marks offsite without checking the school building area', (tester) async {
+    final fake = _MarkingAttendanceService(
+      TeacherAttendanceData.fromJson(_samplePayload()),
+      fence: BranchGeoFence.fromJson({
+        'configured': true,
+        'branch_id': 1,
+        'latitude': 32.2387062,
+        'longitude': 74.1637894,
+        'radius_meters': 3,
+      }),
+    );
+    final location = _FakeDeviceLocationService(
+      const DeviceLocation(latitude: 32.2392, longitude: 74.1637894),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TeacherAttendanceView(
+          session: _teacherSession(),
+          service: fake,
+          locationService: location,
+          clock: () => DateTime(2026, 9, 17),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('mark-offsite')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Outside duty');
+    await tester.tap(find.widgetWithText(FilledButton, AppStrings.markOffsite));
+    await tester.pump();
+    await tester.pump();
+
+    expect(location.calls, 0);
+    expect(fake.locationFetches, 0);
+    expect(fake.lastStatus, 'offsite');
+    expect(fake.lastRemarks, 'Outside duty');
+    expect(fake.lastMark, isNull);
+    expect(find.text('Offsite marked successfully.'), findsOneWidget);
   });
 }

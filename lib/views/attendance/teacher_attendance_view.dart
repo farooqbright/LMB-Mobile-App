@@ -43,6 +43,7 @@ class _TeacherAttendanceViewState extends State<TeacherAttendanceView> {
     AttendanceStatusOption(key: 'late', label: 'Late'),
     AttendanceStatusOption(key: 'leave', label: 'Leave'),
     AttendanceStatusOption(key: 'short_leave', label: 'Short Leave'),
+    AttendanceStatusOption(key: 'offsite', label: 'Offsite'),
   ];
 
   @override
@@ -85,6 +86,32 @@ class _TeacherAttendanceViewState extends State<TeacherAttendanceView> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text(AppStrings.locationUnavailable)),
+      );
+    }
+  }
+
+  Future<void> _markOffsite() async {
+    final remarks = await showDialog<String>(
+      context: context,
+      builder: (context) => const _OffsiteRemarksDialog(),
+    );
+    if (remarks == null || !mounted) return;
+
+    try {
+      final message = await _controller.markOffsite(remarks: remarks);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message)),
+      );
+    } on ApiException catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error.message)),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Unable to mark offsite. Please try again.')),
       );
     }
   }
@@ -150,6 +177,13 @@ class _TeacherAttendanceViewState extends State<TeacherAttendanceView> {
                       ? null
                       : _markAttendance,
                 ),
+                if (!_controller.alreadyMarkedToday) ...[
+                  const SizedBox(height: 8),
+                  _MarkOffsiteButton(
+                    marking: _controller.marking,
+                    onPressed: _controller.marking ? null : _markOffsite,
+                  ),
+                ],
                 const SizedBox(height: 12),
                 _SummaryGrid(summary: summary),
                 const SizedBox(height: 12),
@@ -233,6 +267,76 @@ class _MarkAttendanceButton extends StatelessWidget {
   }
 }
 
+class _MarkOffsiteButton extends StatelessWidget {
+  const _MarkOffsiteButton({
+    required this.marking,
+    required this.onPressed,
+  });
+
+  final bool marking;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return OutlinedButton.icon(
+      key: const ValueKey('mark-offsite'),
+      onPressed: onPressed,
+      icon: const Icon(Icons.near_me_disabled_outlined),
+      label: Text(marking ? AppStrings.markingOffsite : AppStrings.markOffsite),
+      style: OutlinedButton.styleFrom(
+        foregroundColor: const Color(0xFF0369A1),
+        side: const BorderSide(color: Color(0xFF0369A1)),
+        minimumSize: const Size.fromHeight(48),
+      ),
+    );
+  }
+}
+
+class _OffsiteRemarksDialog extends StatefulWidget {
+  const _OffsiteRemarksDialog();
+
+  @override
+  State<_OffsiteRemarksDialog> createState() => _OffsiteRemarksDialogState();
+}
+
+class _OffsiteRemarksDialogState extends State<_OffsiteRemarksDialog> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      backgroundColor: Colors.white,
+      surfaceTintColor: Colors.white,
+      title: const Text(AppStrings.markOffsite),
+      content: TextField(
+        controller: _controller,
+        maxLength: 255,
+        maxLines: 3,
+        decoration: const InputDecoration(
+          labelText: AppStrings.offsiteRemarks,
+          hintText: AppStrings.offsiteRemarksHint,
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text(AppStrings.cancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(_controller.text.trim()),
+          child: const Text(AppStrings.markOffsite),
+        ),
+      ],
+    );
+  }
+}
+
 class _SummaryGrid extends StatelessWidget {
   const _SummaryGrid({required this.summary});
 
@@ -267,6 +371,7 @@ class _SummaryGrid extends StatelessWidget {
       _StatItem(label: AppStrings.lateMonth, value: '${month.late}'),
       _StatItem(label: AppStrings.leaveMonth, value: '${month.leave}'),
       _StatItem(label: AppStrings.shortLeaveMonth, value: '${month.shortLeave}'),
+      _StatItem(label: AppStrings.offsiteMonth, value: '${month.offsite}'),
     ];
 
     return SizedBox(

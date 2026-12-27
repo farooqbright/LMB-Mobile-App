@@ -177,6 +177,7 @@ class AttendanceMonthCounts {
     this.late = 0,
     this.leave = 0,
     this.shortLeave = 0,
+    this.offsite = 0,
   });
 
   final int total;
@@ -185,6 +186,7 @@ class AttendanceMonthCounts {
   final int late;
   final int leave;
   final int shortLeave;
+  final int offsite;
 
   factory AttendanceMonthCounts.fromJson(Map<String, dynamic> json) {
     return AttendanceMonthCounts(
@@ -194,6 +196,7 @@ class AttendanceMonthCounts {
       late: _asInt(json['late']) ?? 0,
       leave: _asInt(json['leave']) ?? 0,
       shortLeave: _asInt(json['short_leave']) ?? 0,
+      offsite: _asInt(json['offsite']) ?? 0,
     );
   }
 }
@@ -324,6 +327,10 @@ class AttendanceStatusStyle {
     background: Color(0xFFFDF2F8),
     foreground: Color(0xFFBE185D),
   );
+  static const offsite = AttendanceStatusStyle(
+    background: Color(0xFFF0F9FF),
+    foreground: Color(0xFF0369A1),
+  );
   static const unmarked = AttendanceStatusStyle(
     background: Color(0xFFF1F5F9),
     foreground: Color(0xFF64748B),
@@ -343,6 +350,8 @@ class AttendanceStatusStyle {
         return offday;
       case 'short_leave':
         return shortLeave;
+      case 'offsite':
+        return offsite;
       default:
         return unmarked;
     }
