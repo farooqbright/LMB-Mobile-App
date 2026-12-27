@@ -172,6 +172,14 @@ class AppStrings {
   static const String noWeekTopics = 'No topics listed';
   static const String weekUpdated = 'Week updated.';
   static const String specialTasks = 'Special Tasks';
+  static const String meetings = 'Meetings';
+  static const String meetingsEmpty = 'No meetings';
+  static const String meetingsEmptyHint =
+      'Google Meet sessions arranged for you will appear here.';
+  static const String joinMeeting = 'Join Google Meet';
+  static const String meetingJoinFailed = 'Unable to open the meeting link.';
+  static const String meetLinkPending = 'Meet link pending';
+  static const String arrangedBy = 'Arranged by';
   static const String specialTasksToMe = 'Assigned to me';
   static const String specialTasksByMe = 'Assigned by me';
   static const String specialTasksEmpty = 'No special tasks';

@@ -18,6 +18,7 @@ import '../../services/teacher_attendance_service.dart';
 import '../../services/teacher_special_task_service.dart';
 import '../../services/teacher_timetable_service.dart';
 import '../../widgets/announcements_banner.dart';
+import '../timetable/lecture_meet_join.dart';
 import 'dashboard_shell.dart';
 
 const _teacherFeatureActions = [
@@ -62,6 +63,11 @@ const _teacherFeatureActions = [
     route: AppRoutes.teacherSpecialTasks,
   ),
   DashboardAction(
+    icon: Icons.videocam_outlined,
+    label: AppStrings.meetings,
+    route: AppRoutes.teacherMeetings,
+  ),
+  DashboardAction(
     icon: Icons.quiz_rounded,
     label: AppStrings.exams,
     route: AppRoutes.teacherExams,
@@ -102,6 +108,7 @@ class TeacherDashboardView extends StatefulWidget {
     this.specialTaskService,
     this.authService,
     this.clock,
+    this.openMeeting,
   });
 
   final AuthSession session;
@@ -111,6 +118,7 @@ class TeacherDashboardView extends StatefulWidget {
   final TeacherSpecialTaskService? specialTaskService;
   final AuthService? authService;
   final DateTime Function()? clock;
+  final OpenLectureMeeting? openMeeting;
 
   @visibleForTesting
   static TeacherAttendanceService? debugAttendanceService;
@@ -395,6 +403,7 @@ class _TeacherDashboardViewState extends State<TeacherDashboardView>
             focus: _periodFocus,
             onRetry: _loadTimetable,
             onOpen: _openTimetable,
+            openMeeting: widget.openMeeting,
           ),
         ],
       ),
@@ -593,6 +602,7 @@ class _StatusBody extends StatelessWidget {
             Expanded(child: _MonthStat(label: AppStrings.absentMonth, value: month.absent)),
             Expanded(child: _MonthStat(label: AppStrings.lateMonth, value: month.late)),
             Expanded(child: _MonthStat(label: AppStrings.leaveMonth, value: month.leave)),
+            Expanded(child: _MonthStat(label: AppStrings.offsiteMonth, value: month.offsite)),
           ],
         ),
       ],
@@ -675,6 +685,7 @@ class _UpcomingPeriodCard extends StatelessWidget {
     required this.focus,
     required this.onRetry,
     required this.onOpen,
+    this.openMeeting,
   });
 
   final bool loading;
@@ -682,6 +693,7 @@ class _UpcomingPeriodCard extends StatelessWidget {
   final PeriodFocus? focus;
   final VoidCallback onRetry;
   final VoidCallback onOpen;
+  final OpenLectureMeeting? openMeeting;
 
   @override
   Widget build(BuildContext context) {
@@ -707,7 +719,7 @@ class _UpcomingPeriodCard extends StatelessWidget {
                   )
                 : errorMessage != null
                     ? _PeriodErrorBody(message: errorMessage!, onRetry: onRetry)
-                    : _PeriodBody(focus: focus),
+                    : _PeriodBody(focus: focus, openMeeting: openMeeting),
           ),
         ),
       ),
@@ -755,9 +767,13 @@ class _PeriodErrorBody extends StatelessWidget {
 }
 
 class _PeriodBody extends StatelessWidget {
-  const _PeriodBody({required this.focus});
+  const _PeriodBody({
+    required this.focus,
+    this.openMeeting,
+  });
 
   final PeriodFocus? focus;
+  final OpenLectureMeeting? openMeeting;
 
   @override
   Widget build(BuildContext context) {
@@ -866,6 +882,11 @@ class _PeriodBody extends StatelessWidget {
                     fontSize: 12,
                   ),
                 ),
+              LectureMeetJoin(
+                lesson: cell.lessons[i],
+                openMeeting: openMeeting,
+                compact: true,
+              ),
             ],
         ],
       ],

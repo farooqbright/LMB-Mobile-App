@@ -366,6 +366,9 @@ class TimetableSlot {
     this.teacherName,
     this.branchId,
     this.branchName,
+    this.onlineClass = false,
+    this.meetUrl,
+    this.canJoin = false,
   });
 
   final int? id;
@@ -384,6 +387,11 @@ class TimetableSlot {
   final String? teacherName;
   final int? branchId;
   final String? branchName;
+  final bool onlineClass;
+  final String? meetUrl;
+  final bool canJoin;
+
+  bool get canJoinMeeting => canJoin || (meetUrl ?? '').trim().isNotEmpty;
 
   TimetableLesson toLesson() {
     return TimetableLesson(
@@ -391,6 +399,9 @@ class TimetableSlot {
       sectionName: sectionName,
       subjectName: subjectName,
       teacherName: teacherName,
+      onlineClass: onlineClass,
+      meetUrl: meetUrl,
+      canJoin: canJoin,
     );
   }
 
@@ -412,6 +423,9 @@ class TimetableSlot {
       teacherName: _asString(json['teacher_name']),
       branchId: _asInt(json['branch_id']),
       branchName: _asString(json['branch_name']),
+      onlineClass: json['online_class'] == true,
+      meetUrl: _asString(json['meet_url']),
+      canJoin: json['can_join'] == true || _asString(json['meet_url']) != null,
     );
   }
 }
@@ -468,12 +482,20 @@ class TimetableLesson {
     this.sectionName,
     this.subjectName,
     this.teacherName,
+    this.onlineClass = false,
+    this.meetUrl,
+    this.canJoin = false,
   });
 
   final String? className;
   final String? sectionName;
   final String? subjectName;
   final String? teacherName;
+  final bool onlineClass;
+  final String? meetUrl;
+  final bool canJoin;
+
+  bool get canJoinMeeting => canJoin || (meetUrl ?? '').trim().isNotEmpty;
 
   String get title {
     final value = subjectName?.trim();
@@ -496,6 +518,9 @@ class TimetableLesson {
       sectionName: _asString(json['section_name']),
       subjectName: _asString(json['subject_name']),
       teacherName: _asString(json['teacher_name']),
+      onlineClass: json['online_class'] == true,
+      meetUrl: _asString(json['meet_url']),
+      canJoin: json['can_join'] == true || _asString(json['meet_url']) != null,
     );
   }
 }

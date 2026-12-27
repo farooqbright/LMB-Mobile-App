@@ -166,6 +166,7 @@ TeacherAttendanceData _presentToday() {
         'late': 2,
         'leave': 0,
         'short_leave': 0,
+        'offsite': 3,
       },
     },
     'records': const [],
@@ -195,6 +196,8 @@ void main() {
     expect(find.text('8'), findsOneWidget);
     expect(find.text('1'), findsOneWidget);
     expect(find.text('2'), findsOneWidget);
+    expect(find.text(AppStrings.offsiteMonth), findsOneWidget);
+    expect(find.text('3'), findsOneWidget);
   });
 
   testWidgets('pulling down the teacher dashboard reloads latest attendance', (tester) async {
@@ -414,5 +417,80 @@ void main() {
     expect(find.text(AppStrings.specialRemarks), findsOneWidget);
     expect(find.text(AppStrings.exams), findsOneWidget);
     expect(find.text(AppStrings.testsAndHw), findsOneWidget);
+  });
+
+  testWidgets('teacher can join a timetable lecture from the upcoming period', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    Uri? opened;
+    final timetable = TeacherTimetableData.fromJson({
+      'teacher': {'full_name': 'Sara Khan'},
+      'branch': {'branch_id': 1, 'branch_name': 'Main Campus'},
+      'schedules': [
+        {
+          'timetable_id': 3,
+          'name': '6th To 10th',
+          'working_days': [
+            {'day': 1, 'label': 'Monday'},
+          ],
+          'periods': [
+            {
+              'id': 7,
+              'name': 'Period 1',
+              'start_time': '07:45',
+              'end_time': '08:30',
+            },
+          ],
+          'slots': const [],
+          'grid': [
+            {
+              'period_id': 7,
+              'period_name': 'Period 1',
+              'start_time': '07:45',
+              'end_time': '08:30',
+              'days': [
+                {
+                  'day': 1,
+                  'label': 'Monday',
+                  'lessons': [
+                    {
+                      'class_name': 'GRADE PRE-9th',
+                      'section_name': 'ARTS',
+                      'subject_name': 'Maths',
+                      'online_class': true,
+                      'meet_url': 'https://meet.google.com/abc-defg-hij',
+                      'can_join': true,
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    });
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TeacherDashboardView(
+          session: _teacherSession(),
+          attendanceService: _FakeAttendanceService(_presentToday()),
+          timetableService: _FakeTimetableService(timetable),
+          clock: () => DateTime(2026, 9, 14, 8, 0),
+          openMeeting: (uri) async {
+            opened = uri;
+            return true;
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppStrings.joinMeeting), findsOneWidget);
+    await tester.ensureVisible(find.text(AppStrings.joinMeeting));
+    await tester.tap(find.text(AppStrings.joinMeeting));
+    await tester.pumpAndSettle();
+
+    expect(opened, Uri.parse('https://meet.google.com/abc-defg-hij'));
   });
 }

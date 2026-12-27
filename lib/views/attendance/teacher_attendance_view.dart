@@ -370,24 +370,21 @@ class _SummaryGrid extends StatelessWidget {
       _StatItem(label: AppStrings.absentMonth, value: '${month.absent}'),
       _StatItem(label: AppStrings.lateMonth, value: '${month.late}'),
       _StatItem(label: AppStrings.leaveMonth, value: '${month.leave}'),
-      _StatItem(label: AppStrings.shortLeaveMonth, value: '${month.shortLeave}'),
       _StatItem(label: AppStrings.offsiteMonth, value: '${month.offsite}'),
+      _StatItem(label: AppStrings.shortLeaveMonth, value: '${month.shortLeave}'),
     ];
 
-    return SizedBox(
-      height: 68,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        itemCount: items.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 8),
-        itemBuilder: (context, index) {
-          final item = items[index];
-          return SizedBox(
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final item in items)
+          SizedBox(
             width: item.wide ? 118 : 78,
+            height: 68,
             child: _StatCard(item: item),
-          );
-        },
-      ),
+          ),
+      ],
     );
   }
 }

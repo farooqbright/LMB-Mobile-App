@@ -214,6 +214,7 @@ void main() {
     expect(monday.timeRange, '07:45 – 08:30');
     expect(monday.lessons, hasLength(2));
     expect(monday.lessons.first.subtitle, 'GRADE PRE-9th · ARTS');
+    expect(monday.lessons.first.canJoinMeeting, isFalse);
 
     final tuesday = schedule.cellsForDay(2).single;
     expect(tuesday.isFree, isTrue);
@@ -582,5 +583,106 @@ void main() {
 
     expect(find.text('No teacher profile is linked to this login.'), findsOneWidget);
     expect(find.text(AppStrings.retry), findsOneWidget);
+  });
+
+  test('parses an online lecture meeting from the timetable payload', () {
+    final lesson = TimetableLesson.fromJson({
+      'class_name': 'GRADE PRE-9th',
+      'section_name': 'ARTS',
+      'subject_name': 'Maths',
+      'online_class': true,
+      'meet_url': 'https://meet.google.com/abc-defg-hij',
+      'can_join': true,
+    });
+
+    expect(lesson.onlineClass, isTrue);
+    expect(lesson.canJoinMeeting, isTrue);
+    expect(lesson.meetUrl, 'https://meet.google.com/abc-defg-hij');
+  });
+
+  testWidgets('teacher can join a timetable lecture meeting', (tester) async {
+    Uri? opened;
+    final payload = _samplePayload();
+    final schedules = payload['schedules'] as List<dynamic>;
+    final grid = (schedules.first as Map<String, dynamic>)['grid'] as List<dynamic>;
+    final days = (grid.first as Map<String, dynamic>)['days'] as List<dynamic>;
+    days[0] = {
+      'day': 1,
+      'label': 'Monday',
+      'lessons': [
+        {
+          'class_name': 'GRADE PRE-9th',
+          'section_name': 'ARTS',
+          'subject_name': 'Maths',
+          'online_class': true,
+          'meet_url': 'https://meet.google.com/abc-defg-hij',
+          'can_join': true,
+        },
+        {
+          'class_name': 'GRADE PRE-9th',
+          'section_name': 'BIOLOGY SCIENCE',
+          'subject_name': 'Maths',
+        },
+      ],
+    };
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TeacherTimetableView(
+          session: _teacherSession(),
+          service: _FakeTimetableService(TeacherTimetableData.fromJson(payload)),
+          clock: () => DateTime(2026, 9, 14, 8, 0),
+          openMeeting: (uri) async {
+            opened = uri;
+            return true;
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppStrings.joinMeeting), findsOneWidget);
+    await tester.tap(find.text(AppStrings.joinMeeting));
+    await tester.pumpAndSettle();
+
+    expect(opened, Uri.parse('https://meet.google.com/abc-defg-hij'));
+  });
+
+  testWidgets('shows meet link pending for an online lecture without a URL', (tester) async {
+    final payload = _samplePayload();
+    final schedules = payload['schedules'] as List<dynamic>;
+    final grid = (schedules.first as Map<String, dynamic>)['grid'] as List<dynamic>;
+    final days = (grid.first as Map<String, dynamic>)['days'] as List<dynamic>;
+    days[0] = {
+      'day': 1,
+      'label': 'Monday',
+      'lessons': [
+        {
+          'class_name': 'GRADE PRE-9th',
+          'section_name': 'ARTS',
+          'subject_name': 'Maths',
+          'online_class': true,
+        },
+        {
+          'class_name': 'GRADE PRE-9th',
+          'section_name': 'BIOLOGY SCIENCE',
+          'subject_name': 'Maths',
+        },
+      ],
+    };
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TeacherTimetableView(
+          session: _teacherSession(),
+          service: _FakeTimetableService(TeacherTimetableData.fromJson(payload)),
+          clock: () => DateTime(2026, 9, 14, 8, 0),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppStrings.meetLinkPending), findsOneWidget);
+    expect(find.text(AppStrings.joinMeeting), findsNothing);
   });
 }

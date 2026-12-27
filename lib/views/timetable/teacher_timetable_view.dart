@@ -7,6 +7,7 @@ import '../../models/auth_session.dart';
 import '../../models/teacher_timetable.dart';
 import '../../services/teacher_timetable_service.dart';
 import '../widgets/pull_to_refresh.dart';
+import 'lecture_meet_join.dart';
 
 class TeacherTimetableView extends StatefulWidget {
   const TeacherTimetableView({
@@ -14,11 +15,13 @@ class TeacherTimetableView extends StatefulWidget {
     required this.session,
     this.service,
     this.clock,
+    this.openMeeting,
   });
 
   final AuthSession session;
   final TeacherTimetableService? service;
   final DateTime Function()? clock;
+  final OpenLectureMeeting? openMeeting;
 
   @override
   State<TeacherTimetableView> createState() => _TeacherTimetableViewState();
@@ -108,6 +111,7 @@ class _TeacherTimetableViewState extends State<TeacherTimetableView> {
                       selectedDay: _controller.selectedDayFor(schedule),
                       now: now,
                       onSelectDay: (day) => _controller.selectDay(schedule, day),
+                      openMeeting: widget.openMeeting,
                     ),
                     const SizedBox(height: 14),
                   ],
@@ -198,12 +202,14 @@ class _ScheduleCard extends StatelessWidget {
     required this.selectedDay,
     required this.now,
     required this.onSelectDay,
+    this.openMeeting,
   });
 
   final TeacherSchedule schedule;
   final int selectedDay;
   final DateTime now;
   final ValueChanged<int> onSelectDay;
+  final OpenLectureMeeting? openMeeting;
 
   @override
   Widget build(BuildContext context) {
@@ -310,6 +316,7 @@ class _ScheduleCard extends StatelessWidget {
                       focusKind: focus != null && focus.matches(cell)
                           ? focus.kind
                           : null,
+                      openMeeting: openMeeting,
                     ),
                     if (cell != cells.last) const SizedBox(height: 8),
                   ],
@@ -326,10 +333,12 @@ class _PeriodTile extends StatelessWidget {
   const _PeriodTile({
     required this.cell,
     this.focusKind,
+    this.openMeeting,
   });
 
   final SchedulePeriodCell cell;
   final PeriodFocusKind? focusKind;
+  final OpenLectureMeeting? openMeeting;
 
   bool get _highlighted => focusKind != null;
 
@@ -391,7 +400,10 @@ class _PeriodTile extends StatelessWidget {
           else
             for (var i = 0; i < cell.lessons.length; i++) ...[
               if (i > 0) const SizedBox(height: 8),
-              _LessonLine(lesson: cell.lessons[i]),
+              _LessonLine(
+                lesson: cell.lessons[i],
+                openMeeting: openMeeting,
+              ),
             ],
         ],
       ),
@@ -429,9 +441,13 @@ class _FocusBadge extends StatelessWidget {
 }
 
 class _LessonLine extends StatelessWidget {
-  const _LessonLine({required this.lesson});
+  const _LessonLine({
+    required this.lesson,
+    this.openMeeting,
+  });
 
   final TimetableLesson lesson;
+  final OpenLectureMeeting? openMeeting;
 
   @override
   Widget build(BuildContext context) {
@@ -457,6 +473,10 @@ class _LessonLine extends StatelessWidget {
             ),
           ),
         ],
+        LectureMeetJoin(
+          lesson: lesson,
+          openMeeting: openMeeting,
+        ),
       ],
     );
   }

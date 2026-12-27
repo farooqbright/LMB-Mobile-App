@@ -25,6 +25,7 @@ import '../views/exams/teacher_exam_module_copy.dart';
 import '../views/exams/teacher_exams_view.dart';
 import '../views/profile/teacher_profile_view.dart';
 import '../views/salary/teacher_salary_view.dart';
+import '../views/meetings/teacher_meetings_view.dart';
 import '../views/special_tasks/teacher_special_tasks_view.dart';
 import '../views/splash/splash_view.dart';
 import '../views/timetable/teacher_timetable_view.dart';
@@ -53,6 +54,7 @@ class AppRoutes {
   static const String teacherMyWeeks = '/teacher-my-weeks';
   static const String teacherSpecialRemarks = '/teacher-special-remarks';
   static const String teacherSpecialTasks = '/teacher-special-tasks';
+  static const String teacherMeetings = '/teacher-meetings';
   static const String teacherClassAttendance = '/teacher-class-attendance';
   static const String teacherExams = '/teacher-exams';
   static const String teacherTestsHw = '/teacher-tests-hw';
@@ -231,6 +233,17 @@ class AppRoutes {
       }
       return MaterialPageRoute(
         builder: (_) => TeacherMyWeeksView(session: session),
+        settings: settings,
+      );
+    }
+
+    if (settings.name == teacherMeetings) {
+      final session = _sessionOf(settings);
+      if (session == null || !session.isTeacher) {
+        return MaterialPageRoute(builder: (_) => const LoginView());
+      }
+      return MaterialPageRoute(
+        builder: (_) => TeacherMeetingsView(session: session),
         settings: settings,
       );
     }

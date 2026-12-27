@@ -41,6 +41,7 @@ class ApiEndpoints {
       '/mobile/teachers/special-tasks/status';
   static const String teacherSpecialTaskComment =
       '/mobile/teachers/special-tasks/comments';
+  static const String teacherMeetings = '/mobile/teachers/meetings';
   static const String teacherSpecialRemarks =
       '/mobile/teachers/daily-diary/special-remarks';
   static const String teacherSpecialRemarksStore =

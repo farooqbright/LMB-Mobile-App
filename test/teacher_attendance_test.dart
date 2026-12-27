@@ -67,6 +67,7 @@ Map<String, dynamic> _samplePayload() {
         'late': 9,
         'leave': 0,
         'short_leave': 0,
+        'offsite': 4,
       },
     },
     'records': [
@@ -410,6 +411,8 @@ void main() {
     expect(find.text('11'), findsOneWidget);
     expect(find.text('2'), findsWidgets);
     expect(find.text('9'), findsOneWidget);
+    expect(find.text(AppStrings.offsiteMonth), findsOneWidget);
+    expect(find.text('4'), findsOneWidget);
     expect(find.text('01/09/2026'), findsOneWidget);
     expect(find.text('30/09/2026'), findsOneWidget);
 
