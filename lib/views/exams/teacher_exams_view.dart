@@ -306,7 +306,7 @@ class _ExamCard extends StatelessWidget {
                     ],
                     const SizedBox(height: 8),
                     Text(
-                      AppStrings.enterMarks,
+                      exam.marksLocked ? AppStrings.viewMarks : AppStrings.enterMarks,
                       style: TextStyle(
                         color: AppColors.navy,
                         fontSize: 13,

@@ -22,6 +22,7 @@ class TeacherExamMarksView extends StatefulWidget {
     this.heading,
     this.service,
     this.copy = TeacherExamModuleCopy.exams,
+    this.locked = false,
   });
 
   final AuthSession session;
@@ -32,6 +33,7 @@ class TeacherExamMarksView extends StatefulWidget {
   final String? heading;
   final TeacherExamService? service;
   final TeacherExamModuleCopy copy;
+  final bool locked;
 
   @override
   State<TeacherExamMarksView> createState() => _TeacherExamMarksViewState();
@@ -146,9 +148,11 @@ class _TeacherExamMarksViewState extends State<TeacherExamMarksView> {
     return value.toString();
   }
 
+  bool get _canEdit => !widget.locked && (_data?.canEdit ?? true);
+
   Future<void> _save() async {
     final data = _data;
-    if (data == null || _saving) return;
+    if (data == null || _saving || !_canEdit) return;
 
     final totals = <Map<String, dynamic>>[];
     for (final subject in data.subjects) {
@@ -245,10 +249,10 @@ class _TeacherExamMarksViewState extends State<TeacherExamMarksView> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text(AppStrings.enterMarks),
+        title: Text(_canEdit ? AppStrings.enterMarks : AppStrings.viewMarks),
       ),
       body: _buildBody(),
-      bottomNavigationBar: _data == null
+      bottomNavigationBar: _data == null || !_canEdit
           ? null
           : SafeArea(
               child: Padding(
@@ -374,6 +378,17 @@ class _TeacherExamMarksViewState extends State<TeacherExamMarksView> {
             ),
           ),
         ],
+        if (!_canEdit) ...[
+          const SizedBox(height: 12),
+          Text(
+            widget.copy.marksLocked,
+            style: const TextStyle(
+              color: AppColors.muted,
+              fontSize: 13.5,
+              height: 1.35,
+            ),
+          ),
+        ],
         const SizedBox(height: 14),
         Container(
           padding: const EdgeInsets.fromLTRB(14, 14, 14, 8),
@@ -426,6 +441,7 @@ class _TeacherExamMarksViewState extends State<TeacherExamMarksView> {
                         width: 88,
                         child: TextField(
                           controller: _totals[subject.id],
+                          enabled: _canEdit && !_saving,
                           keyboardType: const TextInputType.numberWithOptions(decimal: false),
                           inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                           decoration: const InputDecoration(
@@ -451,7 +467,7 @@ class _TeacherExamMarksViewState extends State<TeacherExamMarksView> {
             absent: _absent,
             markKey: _markKey,
             average: _averageFor(data.students[i]),
-            enabled: !_saving,
+            enabled: _canEdit && !_saving,
             onAbsent: _toggleAbsent,
           ),
           if (i != data.students.length - 1) const SizedBox(height: 10),

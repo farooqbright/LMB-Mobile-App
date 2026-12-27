@@ -16,6 +16,7 @@ class TeacherExamModuleCopy {
     required this.datesheetsError,
     required this.marksError,
     required this.saveError,
+    required this.marksLocked,
     this.listIcon = Icons.quiz_rounded,
     this.emptyIcon = Icons.quiz_outlined,
     this.detailEmptyIcon = Icons.event_note_outlined,
@@ -34,6 +35,7 @@ class TeacherExamModuleCopy {
   final String datesheetsError;
   final String marksError;
   final String saveError;
+  final String marksLocked;
   final IconData listIcon;
   final IconData emptyIcon;
   final IconData detailEmptyIcon;
@@ -59,6 +61,7 @@ class TeacherExamModuleCopy {
     datesheetsError: 'Unable to load exam datesheets. Please try again.',
     marksError: 'Unable to load exam marks. Please try again.',
     saveError: 'Unable to save exam marks. Please try again.',
+    marksLocked: AppStrings.examMarksLocked,
   );
 
   static const phaseTests = TeacherExamModuleCopy(
@@ -74,6 +77,7 @@ class TeacherExamModuleCopy {
     datesheetsError: 'Unable to load phase test datesheets. Please try again.',
     marksError: 'Unable to load phase test marks. Please try again.',
     saveError: 'Unable to save phase test marks. Please try again.',
+    marksLocked: AppStrings.phaseTestMarksLocked,
     listIcon: Icons.assignment_rounded,
     emptyIcon: Icons.assignment_outlined,
     keyPrefix: 'phase-test',

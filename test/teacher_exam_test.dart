@@ -345,6 +345,32 @@ void main() {
     expect(find.text('1. Ali Khan'), findsOneWidget);
     expect(find.text('2. Sara Ahmed'), findsOneWidget);
     expect(find.text('Mathematics'), findsWidgets);
+    expect(find.text(AppStrings.examMarksLocked), findsOneWidget);
+    expect(find.text(AppStrings.saveMarks), findsNothing);
+  });
+
+  testWidgets('published exam marks stay read only', (tester) async {
+    final fake = _FakeExamService();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TeacherExamMarksView(
+          session: _teacherSession(),
+          examId: 8,
+          datesheetId: 3,
+          classId: 4,
+          classSectionId: 10,
+          service: fake,
+          locked: true,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppStrings.viewMarks), findsOneWidget);
+    expect(find.text(AppStrings.examMarksLocked), findsOneWidget);
+    expect(find.text(AppStrings.saveMarks), findsNothing);
+    expect(tester.widget<TextField>(find.byType(TextField).first).enabled, isFalse);
   });
 
   testWidgets('saves marks from the sheet', (tester) async {
@@ -398,23 +424,21 @@ void main() {
 
     await tester.tap(find.byIcon(Icons.menu_rounded));
     await tester.pumpAndSettle();
+    final examsItem = find.descendant(
+      of: find.byType(Drawer),
+      matching: find.text(AppStrings.exams),
+    );
     await tester.scrollUntilVisible(
-      find.descendant(
-        of: find.byType(Drawer),
-        matching: find.text(AppStrings.exams),
-      ),
+      examsItem,
       80,
       scrollable: find.descendant(
         of: find.byType(Drawer),
         matching: find.byType(Scrollable),
       ),
     );
-    await tester.tap(
-      find.descendant(
-        of: find.byType(Drawer),
-        matching: find.text(AppStrings.exams),
-      ),
-    );
+    await tester.ensureVisible(examsItem);
+    await tester.pumpAndSettle();
+    await tester.tap(examsItem);
     await tester.pumpAndSettle();
 
     expect(find.byType(TeacherExamsView), findsOneWidget);

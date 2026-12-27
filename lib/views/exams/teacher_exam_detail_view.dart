@@ -87,6 +87,7 @@ class _TeacherExamDetailViewState extends State<TeacherExamDetailView> {
           heading: '${classItem.title} — ${section.displayName}',
           service: widget.service,
           copy: widget.copy,
+          locked: _exam?.marksLocked ?? false,
         ),
       ),
     );
@@ -228,6 +229,7 @@ class _TeacherExamDetailViewState extends State<TeacherExamDetailView> {
             _DatesheetCard(
               datesheet: exam.datesheets[i],
               copy: widget.copy,
+              marksLocked: exam.marksLocked,
               onOpenSection: (classItem, section) =>
                   _openMarks(exam.datesheets[i], classItem, section),
             ),
@@ -244,11 +246,13 @@ class _DatesheetCard extends StatelessWidget {
     required this.datesheet,
     required this.onOpenSection,
     required this.copy,
+    required this.marksLocked,
   });
 
   final TeacherExamDatesheet datesheet;
   final void Function(TeacherExamClass classItem, TeacherExamSection section) onOpenSection;
   final TeacherExamModuleCopy copy;
+  final bool marksLocked;
 
   @override
   Widget build(BuildContext context) {
@@ -291,6 +295,7 @@ class _DatesheetCard extends StatelessWidget {
             _ClassCard(
               classItem: classItem,
               copy: copy,
+              marksLocked: marksLocked,
               onOpenSection: (section) => onOpenSection(classItem, section),
             ),
           ],
@@ -305,11 +310,13 @@ class _ClassCard extends StatelessWidget {
     required this.classItem,
     required this.onOpenSection,
     required this.copy,
+    required this.marksLocked,
   });
 
   final TeacherExamClass classItem;
   final ValueChanged<TeacherExamSection> onOpenSection;
   final TeacherExamModuleCopy copy;
+  final bool marksLocked;
 
   @override
   Widget build(BuildContext context) {
@@ -355,6 +362,7 @@ class _ClassCard extends StatelessWidget {
                 classItem: classItem,
                 section: section,
                 copy: copy,
+                marksLocked: marksLocked,
                 onTap: () => onOpenSection(section),
               ),
             ),
@@ -371,12 +379,14 @@ class _SectionCard extends StatelessWidget {
     required this.section,
     required this.onTap,
     required this.copy,
+    required this.marksLocked,
   });
 
   final TeacherExamClass classItem;
   final TeacherExamSection section;
   final VoidCallback onTap;
   final TeacherExamModuleCopy copy;
+  final bool marksLocked;
 
   @override
   Widget build(BuildContext context) {
@@ -418,7 +428,7 @@ class _SectionCard extends StatelessWidget {
                 ),
               ),
               Text(
-                AppStrings.enterMarks,
+                marksLocked ? AppStrings.viewMarks : AppStrings.enterMarks,
                 style: TextStyle(
                   color: AppColors.navy,
                   fontSize: 13,

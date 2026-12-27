@@ -390,7 +390,12 @@ class AppStrings {
   static const String noExamsHint =
       'No exam papers are assigned to your timetable subjects for this session.';
   static const String enterMarks = 'Enter marks';
+  static const String viewMarks = 'View marks';
   static const String saveMarks = 'Save Marks';
+  static const String examMarksLocked =
+      'Marks cannot be updated after this exam is published.';
+  static const String phaseTestMarksLocked =
+      'Marks cannot be updated after this phase test is published.';
   static const String examMarksSaved = 'Marks saved.';
   static const String examDatesheetsHint =
       'Open a section to enter marks for the subjects you teach.';

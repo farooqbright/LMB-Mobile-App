@@ -107,6 +107,7 @@ class TeacherExamSummary {
     this.endDate,
     this.datesheetCount = 0,
     this.markableCount = 0,
+    this.marksLocked = false,
     this.datesheets = const [],
   });
 
@@ -120,6 +121,7 @@ class TeacherExamSummary {
   final String? endDate;
   final int datesheetCount;
   final int markableCount;
+  final bool marksLocked;
   final List<TeacherExamDatesheet> datesheets;
 
   String get title => (name ?? '').trim().isNotEmpty ? name!.trim() : 'Exam';
@@ -150,6 +152,9 @@ class TeacherExamSummary {
       endDate: _asString(json['end_date']),
       datesheetCount: _asInt(json['datesheet_count']) ?? 0,
       markableCount: _asInt(json['markable_count']) ?? 0,
+      marksLocked: json.containsKey('marks_locked')
+          ? _asBool(json['marks_locked'])
+          : statusLocksTeacherMarks(_asString(json['status'])),
       datesheets: _asObjectList(json['datesheets'], TeacherExamDatesheet.fromJson),
     );
   }
@@ -239,6 +244,7 @@ class TeacherExamMarksGrid {
     this.sectionName,
     this.subjects = const [],
     this.students = const [],
+    this.canEdit = true,
   });
 
   final String? examName;
@@ -248,6 +254,7 @@ class TeacherExamMarksGrid {
   final String? sectionName;
   final List<TeacherExamSubject> subjects;
   final List<TeacherExamStudent> students;
+  final bool canEdit;
 
   String get heading {
     final classTitle = (className ?? '').trim().isNotEmpty ? className!.trim() : 'Class';
@@ -260,6 +267,11 @@ class TeacherExamMarksGrid {
     final exam = _asMap(json['exam']) ?? const <String, dynamic>{};
     final datesheet = _asMap(json['datesheet']) ?? const <String, dynamic>{};
     final classRow = _asMap(json['class']) ?? const <String, dynamic>{};
+    final locked = json.containsKey('can_edit')
+        ? !_asBool(json['can_edit'], fallback: true)
+        : (exam.containsKey('marks_locked')
+            ? _asBool(exam['marks_locked'])
+            : statusLocksTeacherMarks(_asString(exam['status'])));
 
     return TeacherExamMarksGrid(
       examName: _asString(exam['name']),
@@ -269,6 +281,7 @@ class TeacherExamMarksGrid {
       sectionName: _asString(classRow['section_name']),
       subjects: _asObjectList(json['subjects'], TeacherExamSubject.fromJson),
       students: _asObjectList(json['students'], TeacherExamStudent.fromJson),
+      canEdit: !locked,
     );
   }
 }
@@ -385,6 +398,22 @@ String displayExamDate(String? iso) {
     'Dec',
   ];
   return '${parsed.day} ${months[parsed.month - 1]} ${parsed.year}';
+}
+
+bool statusLocksTeacherMarks(String? status) {
+  final value = (status ?? '').trim().toLowerCase();
+  return value == 'published' || value == 'completed';
+}
+
+bool _asBool(dynamic value, {bool fallback = false}) {
+  if (value is bool) return value;
+  if (value is num) return value != 0;
+  if (value is String) {
+    final normalized = value.trim().toLowerCase();
+    if (normalized == 'true' || normalized == '1') return true;
+    if (normalized == 'false' || normalized == '0') return false;
+  }
+  return fallback;
 }
 
 int? _asInt(dynamic value) {
