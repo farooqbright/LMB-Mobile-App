@@ -251,6 +251,35 @@ void main() {
     expect(find.text('Signed out'), findsOneWidget);
   });
 
+  testWidgets('dashboard buttons keep icon and label centered', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: SizedBox(
+              width: 110,
+              height: 72,
+              child: QuickAccessCard(
+                action: const DashboardAction(
+                  icon: Icons.calendar_month_rounded,
+                  label: 'My Timetable',
+                  badge: 3,
+                ),
+                onTap: () {},
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final card = tester.getRect(find.byType(QuickAccessCard));
+    final icon = tester.getRect(find.byIcon(Icons.calendar_month_rounded));
+    final label = tester.getRect(find.text('My Timetable'));
+    expect((icon.center.dx - card.center.dx).abs(), lessThan(1));
+    expect((label.center.dx - card.center.dx).abs(), lessThan(1));
+  });
+
   testWidgets('special tasks button shows unread comment count', (tester) async {
     final session = _teacherSession();
 

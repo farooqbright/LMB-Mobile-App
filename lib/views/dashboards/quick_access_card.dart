@@ -75,6 +75,7 @@ class QuickAccessCard extends StatelessWidget {
             ),
           ),
           child: Stack(
+            fit: StackFit.expand,
             children: [
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
